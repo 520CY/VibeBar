@@ -4,6 +4,8 @@ use crate::models::AgentSession;
 use crate::screen_helper::macos;
 use crate::session_manager::SharedSessionManager;
 use crate::terminal_jumper;
+use tauri::{Emitter, Manager};
+
 
 #[tauri::command]
 pub async fn get_sessions(
@@ -17,6 +19,7 @@ pub async fn get_sessions(
 pub async fn resolve_interaction(
     session_id: String,
     response_json: serde_json::Value,
+    app_handle: tauri::AppHandle,
     session_mgr: tauri::State<'_, SharedSessionManager>,
     pending_responses: tauri::State<'_, PendingResponses>,
 ) -> Result<(), String> {
@@ -32,6 +35,35 @@ pub async fn resolve_interaction(
         }
     }
 
+    // After resolving, emit updated snapshot so the frontend collapses the window
+    let snapshot = {
+        let mgr = session_mgr.lock().await;
+        mgr.snapshot()
+    };
+    let _ = app_handle.emit("hook-event", &snapshot);
+
+    Ok(())
+}
+
+/// Resize the main window to either notch (collapsed) or expanded size
+#[tauri::command]
+pub fn set_window_size(
+    expanded: bool,
+    app_handle: tauri::AppHandle,
+) -> Result<(), String> {
+    let (x, y, w, h) = if expanded {
+        macos::expanded_frame()
+    } else {
+        macos::notch_frame()
+    };
+    if let Some(window) = app_handle.get_webview_window("main") {
+        window
+            .set_size(tauri::Size::Logical(tauri::LogicalSize::new(w, h)))
+            .map_err(|e| e.to_string())?;
+        window
+            .set_position(tauri::Position::Logical(tauri::LogicalPosition::new(x, y)))
+            .map_err(|e| e.to_string())?;
+    }
     Ok(())
 }
 

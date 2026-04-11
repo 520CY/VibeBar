@@ -30,6 +30,7 @@ pub fn run() {
             commands::inject_hooks,
             commands::uninstall_hooks,
             commands::get_screen_info,
+            commands::set_window_size,
         ])
         .setup(|app| {
             // --- Shared state ---
