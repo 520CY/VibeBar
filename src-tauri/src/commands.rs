@@ -51,17 +51,26 @@ pub fn set_window_size(
     expanded: bool,
     app_handle: tauri::AppHandle,
 ) -> Result<(), String> {
-    let (x, y, w, h) = if expanded {
-        macos::expanded_frame()
+    // Tauri window coordinates are top-left origin.
+    // The notch pill is 180x38, expanded is 360x500.
+    let (w, h) = if expanded {
+        (360.0, 500.0)
     } else {
-        macos::notch_frame()
+        (180.0, 38.0)
     };
+
     if let Some(window) = app_handle.get_webview_window("main") {
-        window
-            .set_size(tauri::Size::Logical(tauri::LogicalSize::new(w, h)))
-            .map_err(|e| e.to_string())?;
+        let (sx, _sy, sw, _sh) = macos::screen_frame();
+        let x = sx + (sw - w) / 2.0;
+        let y = 0.0; // Top of the screen in Tauri coords
+
+        // Always set position first so it re-centers immediately as it resizes
         window
             .set_position(tauri::Position::Logical(tauri::LogicalPosition::new(x, y)))
+            .map_err(|e| e.to_string())?;
+            
+        window
+            .set_size(tauri::Size::Logical(tauri::LogicalSize::new(w, h)))
             .map_err(|e| e.to_string())?;
     }
     Ok(())

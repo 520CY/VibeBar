@@ -4,6 +4,7 @@
     import SessionList from '$lib/components/SessionList.svelte';
     import StatusDot from '$lib/components/StatusDot.svelte';
     import { sessionStore } from '$lib/store.svelte';
+    import { invoke } from '@tauri-apps/api/core';
 
     let sessions       = $derived(sessionStore.sessions);
     let activeSession  = $derived(sessionStore.activeSession);
@@ -21,6 +22,21 @@
         if (!activeSession) return '';
         if (activeSession.current_step) return activeSession.current_step;
         return activeSession.title;
+    });
+
+    // Sync OS window size with island state (fixes transparent clicks block)
+    let shrinkTimer: number | undefined;
+    $effect(() => {
+        if (expanded) {
+            clearTimeout(shrinkTimer);
+            // Grow OS window instantly so CSS animation has room
+            invoke('set_window_size', { expanded: true }).catch(console.error);
+        } else {
+            // Wait for CSS shrink animation (0.45s) before shrinking OS window
+            shrinkTimer = window.setTimeout(() => {
+                invoke('set_window_size', { expanded: false }).catch(console.error);
+            }, 450);
+        }
     });
 </script>
 
