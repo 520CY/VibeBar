@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { sessionStore } from '../store';
+    import { sessionStore } from '../store.svelte';
     import StatusDot from './StatusDot.svelte';
     import { Terminal, Clock } from 'lucide-svelte';
 

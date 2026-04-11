@@ -29,7 +29,7 @@
 body {
     margin: 0;
     padding: 0;
-    background: transparent;
+    background: #1a1a2e; /* DEBUG: solid bg to confirm rendering */
 	user-select: none;
 }
 

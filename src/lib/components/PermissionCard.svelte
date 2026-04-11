@@ -1,7 +1,7 @@
 <script lang="ts">
     import type { AgentSession, PendingInteraction } from '../types';
     import { Check, X, ShieldAlert, Terminal as TerminalIcon } from 'lucide-svelte';
-    import { sessionStore } from '../store';
+    import { sessionStore } from '../store.svelte';
 
     let { session }: { session: AgentSession } = $props();
     

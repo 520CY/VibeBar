@@ -1,6 +1,6 @@
 <script lang="ts">
     import { invoke } from '@tauri-apps/api/core';
-    import { sessionStore } from '../store';
+    import { sessionStore } from '../store.svelte';
     import StatusDot from './StatusDot.svelte';
 
     let hasNotch = $state(true);

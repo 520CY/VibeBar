@@ -4,7 +4,7 @@
     import QuestionCard from '$lib/components/QuestionCard.svelte';
     import SessionList from '$lib/components/SessionList.svelte';
     import Toast from '$lib/components/Toast.svelte';
-    import { sessionStore } from '$lib/store';
+    import { sessionStore } from '$lib/store.svelte';
 
     let activeSession = $derived(sessionStore.activeSession);
     let pendingInteraction = $derived(activeSession?.pending_interaction);
