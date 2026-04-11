@@ -4,7 +4,6 @@
     import SessionList from '$lib/components/SessionList.svelte';
     import StatusDot from '$lib/components/StatusDot.svelte';
     import { sessionStore } from '$lib/store.svelte';
-    import { invoke } from '@tauri-apps/api/core';
 
     let sessions       = $derived(sessionStore.sessions);
     let activeSession  = $derived(sessionStore.activeSession);
