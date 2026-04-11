@@ -20,8 +20,9 @@
         "transparent": true,
         "decorations": false,
         "alwaysOnTop": true,
-        "visible": false,
-        "resizable": false
+        "visible": true,
+        "resizable": false,
+        "center": true
       }
     ],
     "security": {

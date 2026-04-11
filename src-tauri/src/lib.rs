@@ -57,16 +57,16 @@ pub fn run() {
             let handle = app.handle().clone();
             if let Some(window) = handle.get_webview_window("main") {
                 let panel = window.to_panel::<Panel>().unwrap();
+                panel.set_level(25); // CGWindowLevelForKey(kCGMainMenuWindowLevelKey) + 1
+                panel.show();
                 
-                // Set initial position out of view or at notch frame
-                #[cfg(target_os = "macos")]
-                {
-                    let (x, y, w, h) = screen_helper::macos::notch_frame();
-                    window.set_size(tauri::Size::Logical(tauri::LogicalSize::new(w, h))).unwrap();
-                    window.set_position(tauri::Position::Logical(tauri::LogicalPosition::new(x, y))).unwrap();
-                    panel.set_level(25); // CGWindowLevelForKey(kCGMainMenuWindowLevelKey) + 1
-                    panel.show();
-                }
+                // DEBUG: Skip repositioning to notch for now — window stays at center
+                // Uncomment when confirming events work:
+                // #[cfg(target_os = "macos")]
+                // {
+                //     let (x, y, w, h) = screen_helper::macos::notch_frame();
+                //     window.set_size(...) / set_position(...)
+                // }
             }
 
             // --- Start axum HTTP hook server in background ---

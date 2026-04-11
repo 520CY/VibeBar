@@ -8,17 +8,18 @@
 
     let activeSession = $derived(sessionStore.activeSession);
     let pendingInteraction = $derived(activeSession?.pending_interaction);
+    let sessionCount = $derived(sessionStore.sessions.length);
     
-    // We only show the expansive dropdown panel when there's an interaction or we have active sessions AND the user hovers/clicks
-    // For simplicity in early access, we will always show the session list below if we have running sessions
-    let showPanel = $derived(true); // Tauri NSPanel will manage window visibility size. We render transparently.
-
-    // A simple mock for toast notifications (will be wired to Rust notification event later)
+    let showPanel = $derived(true);
     let activeToast = $state<{title: string, message: string, type: 'info'|'success'|'warning'|'error'} | null>(null);
-
 </script>
 
 <main class="app-container">
+    <!-- DEBUG STATUS BAR: Remove after confirming events work -->
+    <div class="debug-bar">
+        VibeBar DEBUG | Sessions: {sessionCount} | Pending: {pendingInteraction ? 'YES ⚡' : 'no'}
+    </div>
+
     <div class="notch-container">
         <NotchView />
     </div>
@@ -80,5 +81,17 @@
 
     .session-list-wrapper {
         padding: 12px;
+    }
+
+    /* DEBUG: remove after confirming rendering */
+    .debug-bar {
+        width: 100%;
+        padding: 8px 12px;
+        background: rgba(255, 200, 0, 0.9);
+        color: black;
+        font-size: 12px;
+        font-weight: bold;
+        box-sizing: border-box;
+        text-align: center;
     }
 </style>
