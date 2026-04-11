@@ -35,7 +35,7 @@
         onmouseleave={() => (hovered = false)}
     >
         <!-- ── COLLAPSED pill bar ── -->
-        <div class="pill-bar" class:hidden={expanded}>
+        <div class="pill-bar">
             <div class="pill-left">
                 {#if isRunning}
                     <StatusDot {status} />
@@ -53,7 +53,7 @@
         </div>
 
         <!-- ── EXPANDED content ── -->
-        <div class="expanded-content" class:hidden={!expanded}>
+        <div class="expanded-content">
             <!-- Header stays always visible in expanded -->
             <div class="island-header">
                 <div class="flex items-center gap-2">
@@ -131,23 +131,28 @@
             0 8px 32px rgba(0,0,0,0.6);
     }
 
-    /* ── Hidden transitions (fade children) ── */
-    .hidden {
-        opacity: 0;
-        pointer-events: none;
-        position: absolute;
-        top: 0; left: 0; right: 0;
-    }
-
+    /* ── Inside items are absolutely positioned to avoid layout shifts ── */
+    
     /* ── Collapsed pill bar ── */
     .pill-bar {
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 38px;
         display: flex;
         align-items: center;
         justify-content: space-between;
         padding: 0 12px;
-        height: 38px;
         gap: 8px;
-        transition: opacity 0.2s ease;
+        /* Visible when collapsed */
+        opacity: 1;
+        pointer-events: auto;
+        transition: opacity 0.2s ease 0.15s; /* delay fade in when collapsing */
+    }
+
+    .island.expanded .pill-bar {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.1s ease 0s; /* fade out immediately when expanding */
     }
 
     .pill-left, .pill-right {
@@ -172,11 +177,20 @@
 
     /* ── Expanded content ── */
     .expanded-content {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
         display: flex;
         flex-direction: column;
-        height: 100%;
+        /* Hidden when collapsed */
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.1s ease 0s; /* fade out immediately when collapsing */
+    }
+
+    .island.expanded .expanded-content {
         opacity: 1;
-        transition: opacity 0.25s ease 0.15s;  /* fade in slightly after expand */
+        pointer-events: auto;
+        transition: opacity 0.25s ease 0.15s; /* delay fade in when expanding */
     }
 
     .island-header {
