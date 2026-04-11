@@ -12,7 +12,8 @@
     let commandStr  = $derived(event.tool_input?.command || (event.tool_input ? JSON.stringify(event.tool_input, null, 2) : '—'));
 
     async function respond(approved: boolean) {
-        await sessionStore.resolveInteraction(session.id, { status: approved ? 'approved' : 'rejected' });
+        // Claude Code PermissionRequest hook expects {"behavior": "allow" | "deny"}
+        await sessionStore.resolveInteraction(session.id, { behavior: approved ? 'allow' : 'deny' });
     }
 </script>
 
