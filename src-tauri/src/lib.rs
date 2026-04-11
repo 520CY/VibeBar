@@ -72,6 +72,14 @@ pub fn run() {
                         let _ = window.show();
                     }
                 }
+
+                // Position at top center of screen (Dynamic Island style)
+                let (_, _, sw, _) = screen_helper::macos::screen_frame();
+                let win_w = 600.0;
+                let x = (sw - win_w) / 2.0;
+                let y = 0.0; // Top of screen
+                window.set_position(tauri::Position::Logical(tauri::LogicalPosition::new(x, y))).unwrap();
+                eprintln!("[VibeBar] setup: window positioned at ({x}, {y}), screen_width={sw}");
             } else {
                 eprintln!("[VibeBar] setup: main window NOT found!");
             }

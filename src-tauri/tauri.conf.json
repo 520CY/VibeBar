@@ -21,9 +21,7 @@
         "decorations": false,
         "alwaysOnTop": true,
         "visible": true,
-        "resizable": false,
-        "x": 620,
-        "y": 300
+        "resizable": false
       }
     ],
     "security": {
