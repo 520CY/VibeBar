@@ -33,6 +33,8 @@ pub fn run() {
             commands::set_window_size,
         ])
         .setup(|app| {
+            eprintln!("[VibeBar] setup: start");
+
             // --- Shared state ---
             let pending_responses: PendingResponses =
                 Arc::new(Mutex::new(HashMap::new()));
@@ -41,9 +43,10 @@ pub fn run() {
 
             app.manage(pending_responses.clone());
             app.manage(session_mgr.clone());
+            eprintln!("[VibeBar] setup: state managed");
 
-            // --- NSPanel Initialization ---
-            use tauri_nspanel::{tauri_panel, ManagerExt, WebviewWindowExt};
+            // --- NSPanel Initialization (best-effort, non-fatal) ---
+            use tauri_nspanel::{tauri_panel, WebviewWindowExt};
             
             tauri_panel! {
                 panel!(Panel {
@@ -56,20 +59,24 @@ pub fn run() {
             
             let handle = app.handle().clone();
             if let Some(window) = handle.get_webview_window("main") {
-                let panel = window.to_panel::<Panel>().unwrap();
-                panel.set_level(25); // CGWindowLevelForKey(kCGMainMenuWindowLevelKey) + 1
-                panel.show();
-                
-                // DEBUG: Skip repositioning to notch for now — window stays at center
-                // Uncomment when confirming events work:
-                // #[cfg(target_os = "macos")]
-                // {
-                //     let (x, y, w, h) = screen_helper::macos::notch_frame();
-                //     window.set_size(...) / set_position(...)
-                // }
+                eprintln!("[VibeBar] setup: got main window");
+                match window.to_panel::<Panel>() {
+                    Ok(panel) => {
+                        panel.set_level(25);
+                        panel.show();
+                        eprintln!("[VibeBar] setup: NSPanel configured OK");
+                    }
+                    Err(e) => {
+                        eprintln!("[VibeBar] setup: to_panel failed (non-fatal): {e}");
+                        // Fall back: just show the window normally
+                        let _ = window.show();
+                    }
+                }
+            } else {
+                eprintln!("[VibeBar] setup: main window NOT found!");
             }
 
-            // --- Start axum HTTP hook server in background ---
+            eprintln!("[VibeBar] setup: starting hook server on port {}", HOOK_PORT);
             let state = HookServerState {
                 app_handle: app.handle().clone(),
                 pending_responses: pending_responses.clone(),
@@ -82,11 +89,13 @@ pub fn run() {
             });
 
             // --- System tray ---
+            eprintln!("[VibeBar] setup: setting up tray");
             setup_tray(app)?;
 
             // --- macOS: hide Dock icon ---
-            #[cfg(target_os = "macos")]
-            app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+            // DEBUG: commented out - Accessory policy can prevent windows from showing
+            // #[cfg(target_os = "macos")]
+            // app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
             // --- First-launch hook injection ---
             let marker = dirs::home_dir()
@@ -103,6 +112,7 @@ pub fn run() {
                 }
             }
 
+            eprintln!("[VibeBar] setup: complete ✓");
             Ok(())
         })
         .run(tauri::generate_context!())
