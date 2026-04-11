@@ -72,6 +72,7 @@ pub fn run() {
             let state = HookServerState {
                 app_handle: app.handle().clone(),
                 pending_responses: pending_responses.clone(),
+                session_manager: session_mgr.clone(),
             };
             tauri::async_runtime::spawn(async move {
                 if let Err(e) = hook_server::start_server(state, HOOK_PORT).await {
