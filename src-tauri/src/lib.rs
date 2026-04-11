@@ -74,15 +74,13 @@ pub fn run() {
                 }
 
                 // Position at top center of screen (Dynamic Island style)
-                // macOS NSPanel uses bottom-left origin: y=0 is screen bottom
-                // To place window top edge at screen top: y = screen_height - window_height
-                let (_, _, sw, sh) = screen_helper::macos::screen_frame();
+                // Tauri set_position uses top-left origin, so y=0 is the top of the screen.
+                let (_, _, sw, _sh) = screen_helper::macos::screen_frame();
                 let win_w = 600.0;
-                let win_h = 600.0;
                 let x = (sw - win_w) / 2.0;
-                let y = sh - win_h; // top of screen in macOS coords
+                let y = 0.0; // Top of screen
                 window.set_position(tauri::Position::Logical(tauri::LogicalPosition::new(x, y))).unwrap();
-                eprintln!("[VibeBar] setup: window at ({x}, {y}), screen={sw}x{sh}");
+                eprintln!("[VibeBar] setup: window at ({x}, {y}), screen={sw}");
             } else {
                 eprintln!("[VibeBar] setup: main window NOT found!");
             }
