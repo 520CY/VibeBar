@@ -72,6 +72,9 @@ pub fn run() {
                         let _ = window.show();
                     }
                 }
+                
+                // Disable OS native shadow to prevent ghosting artifacts on transparent webviews
+                let _ = window.set_shadow(false);
 
                 // Position at top center of screen (Dynamic Island style)
                 // Tauri set_position uses top-left origin, so y=0 is the top of the screen.
