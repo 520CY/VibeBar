@@ -41,6 +41,33 @@ pub fn run() {
             app.manage(pending_responses.clone());
             app.manage(session_mgr.clone());
 
+            // --- NSPanel Initialization ---
+            use tauri_nspanel::{tauri_panel, ManagerExt, WebviewWindowExt};
+            
+            tauri_panel! {
+                panel!(Panel {
+                    config: {
+                        can_become_key_window: true,
+                        can_become_main_window: false
+                    }
+                })
+            }
+            
+            let handle = app.handle().clone();
+            if let Some(window) = handle.get_webview_window("main") {
+                let panel = window.to_panel::<Panel>().unwrap();
+                
+                // Set initial position out of view or at notch frame
+                #[cfg(target_os = "macos")]
+                {
+                    let (x, y, w, h) = screen_helper::macos::notch_frame();
+                    window.set_size(tauri::Size::Logical(tauri::LogicalSize::new(w, h))).unwrap();
+                    window.set_position(tauri::Position::Logical(tauri::LogicalPosition::new(x, y))).unwrap();
+                    panel.set_level(25); // CGWindowLevelForKey(kCGMainMenuWindowLevelKey) + 1
+                    panel.show();
+                }
+            }
+
             // --- Start axum HTTP hook server in background ---
             let state = HookServerState {
                 app_handle: app.handle().clone(),
