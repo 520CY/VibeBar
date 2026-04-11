@@ -1,48 +1,41 @@
 <script lang="ts">
     import { sessionStore } from '../store.svelte';
     import StatusDot from './StatusDot.svelte';
-    import { Terminal, Clock } from 'lucide-svelte';
+    import { ArrowUpRight } from 'lucide-svelte';
 
     let sessions = $derived(sessionStore.sessions);
 
-    function formatTime(isoString: string): string {
-        const d = new Date(isoString);
-        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    function formatTime(iso: string) {
+        return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 </script>
 
 <div class="session-list">
-    <div class="list-header text-xs text-muted flex justify-between items-center">
-        <span>Active Sessions</span>
-        <span>{sessions.length} running</span>
-    </div>
-
     {#if sessions.length === 0}
         <div class="empty-state text-xs text-muted">
-            No active agent sessions.
+            No active sessions.<br/>
+            Start Claude Code to monitor agents here.
         </div>
     {:else}
-        <div class="list-grid">
-            {#each sessions as session (session.id)}
-                <!-- svelte-ignore a11y_click_events_have_key_events -->
-                <!-- svelte-ignore a11y_no_static_element_interactions -->
-                <div class="session-item flex items-center justify-between" onclick={() => sessionStore.jumpToTerminal(session.id)}>
-                    <div class="flex items-center gap-2">
-                        <StatusDot status={session.status} />
-                        <div class="flex-col">
-                            <span class="text-sm truncate title">{session.title}</span>
-                            <span class="text-xs text-muted truncate step">{session.current_step || session.agent_type}</span>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 text-xs text-muted">
-                        <span class="flex items-center gap-1"><Clock size={10} /> {formatTime(session.last_event_at)}</span>
-                        <button class="btn-jump" aria-label="Jump to terminal" title="Jump to Terminal">
-                            <Terminal size={12} />
-                        </button>
-                    </div>
+        {#each sessions as s (s.id)}
+            <!-- svelte-ignore a11y_click_events_have_key_events -->
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <div
+                class="session-row"
+                onclick={() => sessionStore.jumpToTerminal(s.id)}
+                title="Jump to terminal"
+            >
+                <StatusDot status={s.status} />
+                <div class="session-info flex-1">
+                    <p class="text-sm truncate session-title">{s.title}</p>
+                    <p class="text-xs text-muted truncate">{s.current_step ?? s.agent_type}</p>
                 </div>
-            {/each}
-        </div>
+                <div class="session-meta flex items-center gap-1 text-xs text-muted">
+                    <span>{formatTime(s.last_event_at)}</span>
+                    <ArrowUpRight size={12} />
+                </div>
+            </div>
+        {/each}
     {/if}
 </div>
 
@@ -50,69 +43,43 @@
     .session-list {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-    }
-
-    .list-header {
-        padding: 0 4px;
-        text-transform: uppercase;
-        font-weight: 600;
-        letter-spacing: 0.5px;
-    }
-
-    .empty-state {
-        padding: 16px;
-        text-align: center;
-        background-color: rgba(255, 255, 255, 0.05);
-        border-radius: 8px;
-        border: 1px dashed var(--color-border);
-    }
-
-    .list-grid {
-        display: flex;
-        flex-direction: column;
         gap: 6px;
     }
 
-    .session-item {
-        background-color: rgba(255, 255, 255, 0.03);
-        border: 1px solid transparent;
-        border-radius: 8px;
-        padding: 8px 12px;
-        cursor: pointer;
-        transition: all 0.2s ease;
+    .empty-state {
+        text-align: center;
+        padding: 24px 16px;
+        line-height: 1.7;
+        background: rgba(255,255,255,0.03);
+        border: 1px dashed rgba(255,255,255,0.08);
+        border-radius: 10px;
     }
 
-    .session-item:hover {
-        background-color: rgba(255, 255, 255, 0.08);
-        border-color: var(--color-border);
-    }
-
-    .title {
-        max-width: 140px;
-        font-weight: 500;
-    }
-
-    .step {
-        max-width: 140px;
-    }
-
-    .btn-jump {
-        all: unset;
+    .session-row {
         display: flex;
         align-items: center;
-        justify-content: center;
-        width: 24px;
-        height: 24px;
-        border-radius: 4px;
-        background-color: rgba(255, 255, 255, 0.1);
-        color: var(--color-text-primary);
+        gap: 10px;
+        padding: 9px 10px;
+        border-radius: 10px;
         cursor: pointer;
-        transition: background-color 0.2s;
+        transition: background 0.15s;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid transparent;
     }
 
-    .session-item:hover .btn-jump {
-        background-color: var(--color-accent);
-        color: white;
+    .session-row:hover {
+        background: rgba(255,255,255,0.09);
+        border-color: rgba(255,255,255,0.08);
     }
+
+    .session-info {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+    }
+
+    .session-title { font-weight: 500; }
+
+    .session-meta { flex-shrink: 0; }
 </style>
