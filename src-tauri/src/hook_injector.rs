@@ -439,7 +439,7 @@ export const VibeBarPlugin = async ({{ project, client, $, directory }}: any) =>
             hook_event_name: eventName,
             agent_source: "opencode",
             tool_name: input.tool,
-            tool_input: output.args,
+            tool_input: (typeof output.args === "string") ? JSON.parse(output.args || "{{}}") : output.args,
           }}),
         }});
         const result = await resp.json() as any;
