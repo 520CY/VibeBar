@@ -207,19 +207,12 @@ pub fn run() {
             // #[cfg(target_os = "macos")]
             // app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
-            // --- First-launch hook injection ---
-            let marker = dirs::home_dir()
-                .unwrap()
-                .join(".agentbar/.hook-injected");
-            if !marker.exists() {
-                match hook_injector::inject(HOOK_PORT) {
-                    Ok(_) => {
-                        let _ = std::fs::create_dir_all(marker.parent().unwrap());
-                        let _ = std::fs::write(&marker, "");
-                        println!("[VibeBar] Hooks injected on first launch");
-                    }
-                    Err(e) => eprintln!("[VibeBar] First-launch hook injection failed: {}", e),
+            // --- Hook injection (runs every startup to keep plugins in sync) ---
+            match hook_injector::inject(HOOK_PORT) {
+                Ok(_) => {
+                    println!("[VibeBar] Hooks injected successfully");
                 }
+                Err(e) => eprintln!("[VibeBar] Hook injection failed: {}", e),
             }
 
             // --- Mouse passthrough polling ---
