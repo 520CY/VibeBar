@@ -25,7 +25,6 @@
     let recentDone = $state(false);
     let hovered    = $state(false);  // mouse inside island → expand
     let showConfetti = $state(false);
-    let showConfetti = $state(false);
     let showGlow     = $state(false);
 
     // Physics spring for dynamic island expansion (0 = collapsed, 1 = expanded)

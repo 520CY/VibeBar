@@ -1,10 +1,30 @@
+# macOS
 .DS_Store
-node_modules
+**/.DS_Store
+
+# Node
+node_modules/
+bun.lockb
+
+# SvelteKit build outputs
 /build
 /.svelte-kit
 /package
+
+# Environment
 .env
 .env.*
 !.env.example
+
+# Vite
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Tauri / Rust
+src-tauri/target/
+src-tauri/gen/
+
+# Editor
+.vscode/settings.json
+.idea/
+*.iml
