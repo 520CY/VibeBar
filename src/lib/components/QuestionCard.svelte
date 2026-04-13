@@ -7,8 +7,30 @@
 
     let interaction  = $derived(session.pending_interaction as PendingInteraction);
     let event        = $derived(interaction.event);
-    let questionText = $derived(event.tool_input?.question ?? 'No question provided.');
-    let options      = $derived(Array.isArray(event.tool_input?.options) ? event.tool_input.options : []);
+
+    // Recursively extract 'question' and 'options' values from deeply nested JSON (e.g. OpenCode payloads)
+    function extractDeep(obj: any, targetKey: string): any {
+        if (!obj || typeof obj !== 'object') return undefined;
+        if (targetKey in obj) return obj[targetKey];
+        if (Array.isArray(obj)) {
+            for (let item of obj) {
+                let res = extractDeep(item, targetKey);
+                if (res !== undefined) return res;
+            }
+        } else {
+            for (let key in obj) {
+                let res = extractDeep(obj[key], targetKey);
+                if (res !== undefined) return res;
+            }
+        }
+        return undefined;
+    }
+
+    let extractedQuestion = $derived(extractDeep(event.tool_input, 'question') ?? extractDeep(event.tool_input, 'message') ?? extractDeep(event.tool_input, 'prompt'));
+    let extractedOptions  = $derived(extractDeep(event.tool_input, 'options'));
+
+    let questionText = $derived(extractedQuestion ?? `Debug: ${JSON.stringify(event.tool_input)}`);
+    let options      = $derived(Array.isArray(extractedOptions) ? extractedOptions : []);
 
     let answer = $state('');
 
