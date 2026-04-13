@@ -63,6 +63,20 @@ impl SessionManager {
                 if let Some(s) = self.find_session_mut(&event.session_id) {
                     s.event_count += 1;
                     s.last_event_at = Utc::now();
+
+                    let event_type = match event.hook_event_name {
+                        HookEventName::Notification => "tool",
+                        HookEventName::PreToolUse | HookEventName::BeforeTool => "tool_intent",
+                        _ => "system",
+                    };
+                    
+                    let title = event.tool_name.clone().unwrap_or_else(|| format!("{:?}", event.hook_event_name));
+                    s.timeline.push(TimelineEvent {
+                        timestamp: Utc::now(),
+                        event_type: event_type.to_string(),
+                        title,
+                        description: None,
+                    });
                 }
                 None
             }
@@ -90,6 +104,19 @@ impl SessionManager {
             _ => SessionStatus::WaitingAnswer,
         };
         session.last_event_at = Utc::now();
+
+        let title = event.tool_name.clone().unwrap_or_else(|| "Intervention Required".into());
+        let event_type = match event.hook_event_name {
+            HookEventName::PermissionRequest => "permission",
+            HookEventName::AskUserQuestion => "question",
+            _ => "unknown",
+        };
+        session.timeline.push(TimelineEvent {
+            timestamp: Utc::now(),
+            event_type: event_type.to_string(),
+            title,
+            description: Some("Agent paused, waiting for user input".to_string()),
+        });
     }
 
     /// Resolve a pending interaction, returning the PendingInteraction to allow logging and callback usage
@@ -98,6 +125,15 @@ impl SessionManager {
             let pending = session.pending_interaction.take();
             session.status = SessionStatus::Running;
             session.last_event_at = Utc::now();
+
+            if let Some(p) = &pending {
+                session.timeline.push(TimelineEvent {
+                    timestamp: Utc::now(),
+                    event_type: "decision".to_string(),
+                    title: "User Provided Input".to_string(),
+                    description: None,
+                });
+            }
             return pending;
         }
         None

@@ -2,11 +2,13 @@
     import { sessionStore } from '../store.svelte';
     import StatusDot from './StatusDot.svelte';
     import LiveTranscript from './LiveTranscript.svelte';
-    import { ArrowUpRight, Clock } from 'lucide-svelte';
+    import TimelinePanel from './TimelinePanel.svelte';
+    import { ArrowUpRight, Clock, History, X } from 'lucide-svelte';
     import { formatElapsed, formatDuration } from '../utils';
     import { fly } from 'svelte/transition';
 
     let sessions = $derived(sessionStore.sessions);
+    let viewTimelineId = $state<string | null>(null);
 
     // Tick every second to drive elapsed time updates
     let now = $state(new Date());
@@ -78,11 +80,23 @@
             <!-- svelte-ignore a11y_click_events_have_key_events -->
             <!-- svelte-ignore a11y_no_static_element_interactions -->
             <div class="session-container" in:fly={{ y: 10, duration: 300, delay: i * 60 }}>
-            <div
-                class="session-row"
-                onclick={() => sessionStore.jumpToTerminal(s.id)}
-                title="Jump to terminal"
-            >
+                {#if viewTimelineId === s.id}
+                    <div class="timeline-header flex items-center justify-between px-2 pb-2">
+                        <span class="text-xs text-muted flex items-center gap-1">
+                            <History size={11} /> 
+                            Session History
+                        </span>
+                        <button class="nav-btn" onclick={() => viewTimelineId = null} title="Back to summary">
+                            <X size={12} />
+                        </button>
+                    </div>
+                    <TimelinePanel events={s.timeline ?? []} />
+                {:else}
+                    <div
+                        class="session-row"
+                        onclick={() => sessionStore.jumpToTerminal(s.id)}
+                        title="Jump to terminal"
+                    >
                 <div class="status-wrap">
                     <StatusDot status={s.status} />
                 </div>
@@ -97,14 +111,23 @@
                     </p>
                 </div>
                 <div class="session-meta flex flex-col items-end gap-1 text-xs text-muted">
-                    <div class="flex items-center gap-1">
+                    <div class="flex items-center gap-2">
+                        {#if Array.isArray(s.timeline) && s.timeline.length > 0}
+                            <button 
+                                class="timeline-trigger hint-text"
+                                onclick={(e) => { e.stopPropagation(); viewTimelineId = s.id; }}
+                            >
+                                <History size={12} />
+                            </button>
+                        {/if}
                         <span class="elapsed-badge" class:elapsed-active={s.status === 'running'}>{formatElapsed(s.started_at, now)}</span>
-                        <ArrowUpRight size={12} />
+                        <ArrowUpRight size={12} class="hint-text" />
                     </div>
                 </div>
-            </div>
-            {#if s.status === 'running' || s.status === 'done'}
-                <LiveTranscript sessionId={s.id} isDone={s.status === 'done'} />
+                </div>
+                {#if s.status === 'running' || s.status === 'done'}
+                    <LiveTranscript sessionId={s.id} isDone={s.status === 'done'} />
+                {/if}
             {/if}
         </div>
         {/each}
@@ -225,6 +248,39 @@
         background: var(--color-island-shell);
         border-color: var(--color-accent);
         transform: translateY(-1px);
+    }
+
+    .timeline-trigger {
+        opacity: 0;
+        transform: translateX(10px);
+        transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        color: var(--color-text-primary);
+    }
+
+    .session-row:hover .timeline-trigger {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    .timeline-trigger:hover {
+        color: var(--color-accent);
+        transform: scale(1.15) !important;
+    }
+
+    .hint-text {
+        opacity: 0.5;
+    }
+
+    .timeline-header {
+        border-bottom: 1px dashed rgba(255,255,255,0.1);
+        margin-bottom: 8px;
+    }
+
+    .nav-btn {
+        opacity: 0.5;
+        transition: opacity 0.2s;
+    }
+    .nav-btn:hover {
+        opacity: 1;
     }
 
     .status-wrap {

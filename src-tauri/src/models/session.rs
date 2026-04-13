@@ -53,6 +53,14 @@ pub struct PendingInteraction {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TimelineEvent {
+    pub timestamp: DateTime<Utc>,
+    pub event_type: String, // "tool", "question", "error", "decision"
+    pub title: String,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AgentSession {
     pub id: String,
     pub agent_type: AgentType,
@@ -65,6 +73,7 @@ pub struct AgentSession {
     pub last_event_at: DateTime<Utc>,
     /// Counter of how many hook events this session has processed
     pub event_count: u32,
+    pub timeline: Vec<TimelineEvent>,
 }
 
 impl AgentSession {
@@ -92,6 +101,7 @@ impl AgentSession {
             started_at: now,
             last_event_at: now,
             event_count: 0,
+            timeline: Vec::new(),
         }
     }
 }

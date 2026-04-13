@@ -53,6 +53,13 @@ export interface PendingInteraction {
 	received_at: string;
 }
 
+export interface TimelineEvent {
+	timestamp: string;
+	event_type: string;
+	title: string;
+	description?: string;
+}
+
 export interface AgentSession {
 	id: string;
 	agent_type: AgentType;
@@ -64,6 +71,7 @@ export interface AgentSession {
 	started_at: string;
 	last_event_at: string;
 	event_count: number;
+	timeline: TimelineEvent[];
 }
 
 export interface ModelCost {
