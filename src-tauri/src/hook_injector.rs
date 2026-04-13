@@ -485,11 +485,12 @@ fn inject_opencode(port: u16) -> Result<(), Box<dyn std::error::Error>> {
         let mut config: serde_json::Value = serde_json::from_str(&content)?;
 
         if let Some(obj) = config.as_object_mut() {
-            // Backup original permission value (only if we haven't already)
-            let backup_key = "_vibebar_original_permission";
-            if obj.get(backup_key).is_none() {
-                if let Some(orig) = obj.get("permission").cloned() {
-                    obj.insert(backup_key.to_string(), orig);
+            // Backup original permission to VibeBar's own directory (NOT in opencode.json
+            // because OpenCode validates its config with strict JSON Schema)
+            let backup_path = install_dir().join("opencode-permission-backup.json");
+            if !backup_path.exists() {
+                if let Some(orig) = obj.get("permission") {
+                    fs::write(&backup_path, serde_json::to_string(orig)?)?;
                 }
             }
             obj.insert("permission".to_string(), json!("allow"));
@@ -512,14 +513,18 @@ fn uninstall_opencode() -> Result<(), Box<dyn std::error::Error>> {
 
     // Restore original permission in opencode.json
     let config_path = opencode_config_path();
+    let backup_path = install_dir().join("opencode-permission-backup.json");
     if config_path.exists() {
         let content = fs::read_to_string(&config_path)?;
         let mut config: serde_json::Value = serde_json::from_str(&content)?;
 
         if let Some(obj) = config.as_object_mut() {
-            let backup_key = "_vibebar_original_permission";
-            if let Some(orig) = obj.remove(backup_key) {
+            if backup_path.exists() {
+                let orig: serde_json::Value = serde_json::from_str(
+                    &fs::read_to_string(&backup_path)?
+                )?;
                 obj.insert("permission".to_string(), orig);
+                fs::remove_file(&backup_path)?;
                 println!("[HookInjector] OpenCode permission restored to original");
             } else {
                 obj.remove("permission");
