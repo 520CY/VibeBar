@@ -371,82 +371,112 @@ fn uninstall_gemini() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-// ── OpenCode CLI hook config ───────────────────────────────────────────────
+// ── OpenCode CLI plugin ───────────────────────────────────────────────────
+// OpenCode uses a TypeScript plugin system (NOT hooks.json).
+// We inject a plugin at ~/.config/opencode/plugins/vibebar.ts that uses
+// `tool.execute.before` with async fetch to implement blocking approval.
 
-fn opencode_settings_path() -> PathBuf {
-    // OpenCode usually stores its config in ~/.opencode/settings.json or ~/.opencode/hooks.json
-    // We'll use hooks.json for direct hook injection since it mimics Codex/Claude closely
-    dirs::home_dir().unwrap().join(".opencode/hooks.json")
+fn opencode_plugin_path() -> PathBuf {
+    dirs::config_dir() // ~/.config on macOS
+        .unwrap_or_else(|| dirs::home_dir().unwrap().join(".config"))
+        .join("opencode/plugins/vibebar.ts")
 }
 
-fn opencode_hooks_config(port: u16) -> Value {
-    let script_path = install_dir()
-        .join("vibebar-hook")
-        .to_string_lossy()
-        .to_string();
+fn opencode_plugin_content(port: u16) -> String {
+    format!(
+        r#"// VibeBar Plugin for OpenCode — auto-generated, do not edit manually.
+// Bridges OpenCode events to VibeBar for session tracking & blocking approval.
 
-    json!({
-        "hooks": {
-            "SessionStart": [{
-                "matcher": ".*",
-                "hooks": [{
-                    "type": "command",
-                    "command": script_path.clone(),
-                    "timeoutSec": 5,
-                    "timeout": 5,
-                    "statusMessage": "VibeBar: session started"
-                }]
-            }],
-            "PreToolUse": [{
-                "matcher": ".*",
-                "hooks": [{
-                    "type": "command",
-                    "command": script_path.clone(),
-                    "timeoutSec": 600,
-                    "timeout": 600,
-                    "statusMessage": "VibeBar: waiting for approval…"
-                }]
-            }],
-            "Stop": [{
-                "matcher": ".*",
-                "hooks": [{
-                    "type": "command",
-                    "command": script_path,
-                    "timeoutSec": 5,
-                    "timeout": 5
-                }]
-            }]
-        }
-    })
+export const VibeBarPlugin = async ({{ project, client, $, directory }}: any) => {{
+  const VIBEBAR_PORT = {port};
+  const baseUrl = `http://localhost:${{VIBEBAR_PORT}}`;
+  const sessionId = `opencode-${{Date.now()}}-${{Math.random().toString(36).slice(2, 8)}}`;
+
+  async function notify(path: string, data: any) {{
+    try {{
+      await fetch(`${{baseUrl}}${{path}}`, {{
+        method: "POST",
+        headers: {{ "Content-Type": "application/json" }},
+        body: JSON.stringify({{
+          session_id: sessionId,
+          cwd: directory,
+          agent_source: "opencode",
+          ...data,
+        }}),
+      }});
+    }} catch {{
+      // VibeBar not running — silently ignore
+    }}
+  }}
+
+  // Notify VibeBar on plugin init (= session start)
+  await notify("/hooks/session-start", {{
+    hook_event_name: "SessionStart",
+  }});
+
+  return {{
+    // Session lifecycle
+    event: async ({{ event }}: any) => {{
+      if (event.type === "session.idle" || event.type === "session.deleted") {{
+        await notify("/hooks/stop", {{
+          hook_event_name: "Stop",
+        }});
+      }}
+    }},
+
+    // Blocking approval via VibeBar panel
+    "tool.execute.before": async (input: any, output: any) => {{
+      try {{
+        const resp = await fetch(`${{baseUrl}}/hooks/blocking`, {{
+          method: "POST",
+          headers: {{ "Content-Type": "application/json" }},
+          body: JSON.stringify({{
+            session_id: sessionId,
+            cwd: directory,
+            hook_event_name: "PermissionRequest",
+            agent_source: "opencode",
+            tool_name: input.tool,
+            tool_input: output.args,
+          }}),
+        }});
+        const result = await resp.json() as any;
+        if (result.decision === "deny" || result.behavior === "deny") {{
+          throw new Error(`VibeBar: user denied ${{input.tool}}`);
+        }}
+      }} catch (err: any) {{
+        if (err.message?.startsWith("VibeBar:")) throw err;
+        // VibeBar not running — silently allow
+      }}
+    }},
+
+    // Post-tool notification
+    "tool.execute.after": async (input: any) => {{
+      await notify("/hooks/notification", {{
+        hook_event_name: "Notification",
+        tool_name: input.tool,
+      }});
+    }},
+  }};
+}};
+"#
+    )
 }
 
 fn inject_opencode(port: u16) -> Result<(), Box<dyn std::error::Error>> {
-    let settings_path = opencode_settings_path();
-    let mut config: Value = if settings_path.exists() {
-        let backup = settings_path.with_extension("agentbar-backup");
-        fs::copy(&settings_path, &backup)?;
-        println!("[HookInjector] OpenCode backup created: {:?}", backup);
-        serde_json::from_str(&fs::read_to_string(&settings_path)?)?
-    } else {
-        if let Some(p) = settings_path.parent() { fs::create_dir_all(p)?; }
-        json!({ "hooks": {} })
-    };
-
-    merge_hooks(&mut config, &opencode_hooks_config(port));
-    fs::write(&settings_path, serde_json::to_string_pretty(&config)?)?;
-    println!("[HookInjector] OpenCode hooks injected into {:?}", settings_path);
+    let plugin_path = opencode_plugin_path();
+    if let Some(parent) = plugin_path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    fs::write(&plugin_path, opencode_plugin_content(port))?;
+    println!("[HookInjector] OpenCode plugin written to {:?}", plugin_path);
     Ok(())
 }
 
 fn uninstall_opencode() -> Result<(), Box<dyn std::error::Error>> {
-    let settings_path = opencode_settings_path();
-    let backup = settings_path.with_extension("agentbar-backup");
-    if backup.exists() {
-        if settings_path.exists() {
-            fs::remove_file(&settings_path)?;
-        }
-        fs::rename(&backup, &settings_path)?;
-        println!("[HookInjector] OpenCode: Restored from backup");
+    let plugin_path = opencode_plugin_path();
+    if plugin_path.exists() {
+        fs::remove_file(&plugin_path)?;
+        println!("[HookInjector] OpenCode plugin removed: {:?}", plugin_path);
     }
     Ok(())
 }
