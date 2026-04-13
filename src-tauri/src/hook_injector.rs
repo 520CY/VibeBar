@@ -377,9 +377,10 @@ fn uninstall_gemini() -> Result<(), Box<dyn std::error::Error>> {
 // `tool.execute.before` with async fetch to implement blocking approval.
 
 fn opencode_plugin_path() -> PathBuf {
-    dirs::config_dir() // ~/.config on macOS
-        .unwrap_or_else(|| dirs::home_dir().unwrap().join(".config"))
-        .join("opencode/plugins/vibebar.ts")
+    // OpenCode reads plugins from ~/.config/opencode/plugins/ on all platforms
+    // (NOT ~/Library/Application Support/ which dirs::config_dir() returns on macOS)
+    dirs::home_dir().unwrap()
+        .join(".config/opencode/plugins/vibebar.ts")
 }
 
 fn opencode_plugin_content(port: u16) -> String {
