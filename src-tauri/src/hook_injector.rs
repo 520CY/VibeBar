@@ -441,11 +441,21 @@ export const VibeBarPlugin = async ({{ project, client, $, directory }}: any) =>
           }}),
         }});
         const result = await resp.json() as any;
+        
+        // If the user provided feedback/instructions, throw it to the agent.
+        // This exactly mimics OpenCode's "Provide instructions" option.
+        if (result.feedback) {{
+          throw new Error(`User provided instructions: ${{result.feedback}}`);
+        }}
+        
+        // If user explicitly denied without feedback
         if (result.decision === "deny" || result.behavior === "deny") {{
           throw new Error(`VibeBar: user denied ${{input.tool}}`);
         }}
       }} catch (err: any) {{
-        if (err.message?.startsWith("VibeBar:")) throw err;
+        if (err.message?.startsWith("VibeBar:") || err.message?.startsWith("User provided instructions:")) {{
+          throw err;
+        }}
         // VibeBar not running — silently allow
       }}
     }},
