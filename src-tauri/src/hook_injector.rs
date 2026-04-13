@@ -463,22 +463,73 @@ export const VibeBarPlugin = async ({{ project, client, $, directory }}: any) =>
     )
 }
 
+fn opencode_config_path() -> PathBuf {
+    dirs::home_dir().unwrap()
+        .join(".config/opencode/opencode.json")
+}
+
 fn inject_opencode(port: u16) -> Result<(), Box<dyn std::error::Error>> {
+    // 1. Write the VibeBar plugin
     let plugin_path = opencode_plugin_path();
     if let Some(parent) = plugin_path.parent() {
         fs::create_dir_all(parent)?;
     }
     fs::write(&plugin_path, opencode_plugin_content(port))?;
     println!("[HookInjector] OpenCode plugin written to {:?}", plugin_path);
+
+    // 2. Set permission to "allow" in opencode.json so OpenCode's built-in
+    //    TUI dialog is skipped — VibeBar's plugin handles all approvals.
+    let config_path = opencode_config_path();
+    if config_path.exists() {
+        let content = fs::read_to_string(&config_path)?;
+        let mut config: serde_json::Value = serde_json::from_str(&content)?;
+
+        if let Some(obj) = config.as_object_mut() {
+            // Backup original permission value (only if we haven't already)
+            let backup_key = "_vibebar_original_permission";
+            if obj.get(backup_key).is_none() {
+                if let Some(orig) = obj.get("permission").cloned() {
+                    obj.insert(backup_key.to_string(), orig);
+                }
+            }
+            obj.insert("permission".to_string(), json!("allow"));
+        }
+
+        fs::write(&config_path, serde_json::to_string_pretty(&config)?)?;
+        println!("[HookInjector] OpenCode permission set to 'allow' (VibeBar handles approvals)");
+    }
+
     Ok(())
 }
 
 fn uninstall_opencode() -> Result<(), Box<dyn std::error::Error>> {
+    // Remove plugin
     let plugin_path = opencode_plugin_path();
     if plugin_path.exists() {
         fs::remove_file(&plugin_path)?;
         println!("[HookInjector] OpenCode plugin removed: {:?}", plugin_path);
     }
+
+    // Restore original permission in opencode.json
+    let config_path = opencode_config_path();
+    if config_path.exists() {
+        let content = fs::read_to_string(&config_path)?;
+        let mut config: serde_json::Value = serde_json::from_str(&content)?;
+
+        if let Some(obj) = config.as_object_mut() {
+            let backup_key = "_vibebar_original_permission";
+            if let Some(orig) = obj.remove(backup_key) {
+                obj.insert("permission".to_string(), orig);
+                println!("[HookInjector] OpenCode permission restored to original");
+            } else {
+                obj.remove("permission");
+                println!("[HookInjector] OpenCode permission removed (restored to default)");
+            }
+        }
+
+        fs::write(&config_path, serde_json::to_string_pretty(&config)?)?;
+    }
+
     Ok(())
 }
 
