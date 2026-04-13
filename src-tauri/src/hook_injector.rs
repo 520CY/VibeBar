@@ -578,7 +578,9 @@ pub fn inject(port: u16) -> Result<(), Box<dyn std::error::Error>> {
     let _ = inject_claude(port);
     let _ = inject_codex(port);
     let _ = inject_gemini(port);
-    let _ = inject_opencode(port);
+    if let Err(e) = inject_opencode(port) {
+        eprintln!("[HookInjector] OpenCode inject failed: {e}");
+    }
     let _ = inject_cursor(port);
 
     Ok(())
