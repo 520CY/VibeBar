@@ -4,6 +4,7 @@
     import LiveTranscript from './LiveTranscript.svelte';
     import { ArrowUpRight, Clock } from 'lucide-svelte';
     import { formatElapsed, formatDuration } from '../utils';
+    import { fly } from 'svelte/transition';
 
     let sessions = $derived(sessionStore.sessions);
 
@@ -73,10 +74,10 @@
             </p>
         </div>
     {:else}
-        {#each sessions as s (s.id)}
+        {#each sessions as s, i (s.id)}
             <!-- svelte-ignore a11y_click_events_have_key_events -->
             <!-- svelte-ignore a11y_no_static_element_interactions -->
-            <div class="session-container">
+            <div class="session-container" in:fly={{ y: 10, duration: 300, delay: i * 60 }}>
             <div
                 class="session-row"
                 onclick={() => sessionStore.jumpToTerminal(s.id)}

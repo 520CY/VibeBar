@@ -11,6 +11,7 @@
     import type { CostSummary } from '$lib/types';
     import { invoke } from '@tauri-apps/api/core';
     import { getCurrentWindow } from '@tauri-apps/api/window';
+    import { spring } from 'svelte/motion';
 
     let sessions       = $derived(sessionStore.sessions);
     let activeSession  = $derived(sessionStore.activeSession);
@@ -24,7 +25,14 @@
     let recentDone = $state(false);
     let hovered    = $state(false);  // mouse inside island → expand
     let showConfetti = $state(false);
+    let showConfetti = $state(false);
     let showGlow     = $state(false);
+
+    // Physics spring for dynamic island expansion (0 = collapsed, 1 = expanded)
+    const expandSpring = spring(0, { stiffness: 0.08, damping: 0.35 });
+    $effect(() => {
+        expandSpring.set(expanded ? 1 : 0);
+    });
 
     // Tick every second for elapsed timer
     let now = $state(new Date());
@@ -271,6 +279,7 @@
     class:dragging={isDragging}
     class:glow-effect={showGlow}
     class:paused-state={isPaused}
+    style="--spring: {$expandSpring};"
     onmouseenter={() => (hovered = true)}
     onmouseleave={() => { if (!ctxMenu.open && !switcherOpen) hovered = false; }}
 >
@@ -444,13 +453,11 @@
         background: var(--color-island-bg);
         opacity: var(--idle-opacity, 0.08);
 
-        /* Spring transition for size changes */
-        transition:
-            height         0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
-            border-radius  0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
-            opacity        0.6s ease,
-            left           0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
-            right          0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        /* Spring-driven bounds transition using calc() */
+        height: calc(46px + var(--spring) * (100vh - 16px - 46px));
+        border-radius: calc(100px - var(--spring) * 76px); /* 100px to 24px */
+        
+        transition: opacity 0.6s ease;
     }
 
     /* Hover in silent state: reveal pill (capped at max hover opacity) */
@@ -531,9 +538,6 @@
 
     /* ── Expanded ── */
     .island.expanded {
-        height: calc(100vh - 16px);
-        left: 8px; right: 8px;
-        border-radius: 24px;
         opacity: 1;
     }
 

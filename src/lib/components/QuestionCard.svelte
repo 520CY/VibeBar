@@ -2,6 +2,7 @@
     import type { AgentSession, PendingInteraction } from '../types';
     import { HelpCircle, Send } from 'lucide-svelte';
     import { sessionStore } from '../store.svelte';
+    import { fly } from 'svelte/transition';
 
     let { session }: { session: AgentSession } = $props();
 
@@ -68,12 +69,12 @@
 
     {#if options.length > 0}
         <div class="options-list">
-            {#each options as opt}
+            {#each options as opt, i}
                 {@const isObj = typeof opt === 'object' && opt !== null}
                 {@const optLabel = typeof opt === 'string' ? opt : (opt?.label || opt?.text || opt?.name || opt?.title || opt?.value || JSON.stringify(opt))}
                 {@const optDesc = isObj ? (opt?.description ?? opt?.detail ?? opt?.hint ?? '') : ''}
                 {@const optValue = typeof opt === 'string' ? opt : (opt?.value !== undefined ? opt.value : optLabel)}
-                <button class="option-btn" onclick={() => submit(optValue)}>
+                <button class="option-btn" in:fly={{ y: 5, duration: 250, delay: i * 40 }} onclick={() => submit(optValue)}>
                     <div class="opt-label">{optLabel}</div>
                     {#if optDesc}
                         <div class="opt-desc">{optDesc}</div>

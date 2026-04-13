@@ -1,15 +1,31 @@
 <script lang="ts">
 	import type { SessionStatus } from '../types';
+	import { spring } from 'svelte/motion';
+	import { onMount } from 'svelte';
 
 	let { status = 'idle' as SessionStatus, agentType = '' } = $props();
+
+	// Physics spring for mouse parallax
+	const mouseXY = spring({ x: 0, y: 0 }, { stiffness: 0.1, damping: 0.25 });
+
+	onMount(() => {
+		const handleMouse = (e: MouseEvent) => {
+			// Normalize window mouse movement (-1 to 1)
+			const x = (e.clientX / window.innerWidth - 0.5) * 2;
+			const y = (e.clientY / window.innerHeight - 0.5) * 2;
+			mouseXY.set({ x, y });
+		};
+		window.addEventListener('mousemove', handleMouse);
+		return () => window.removeEventListener('mousemove', handleMouse);
+	});
 </script>
 
 <div class="creature-wrap" class:state-idle={status === 'idle'} class:state-running={status === 'running'} class:state-waiting={status === 'waiting_approval' || status === 'waiting_answer'} class:state-done={status === 'done'} class:state-failed={status === 'failed'} class:state-paused={status === 'paused'}>
 
-	<!-- Body: a soft blob -->
-	<div class="blob">
-		<!-- Face -->
-		<div class="face">
+	<!-- Body: a soft blob with slight parallax -->
+	<div class="blob" style="transform: translate({$mouseXY.x * 2}px, {$mouseXY.y * 2}px)">
+		<!-- Face: deeper parallax for 3D effect -->
+		<div class="face" style="transform: translate({$mouseXY.x * 3.5}px, {$mouseXY.y * 3.5}px)">
 			{#if status === 'idle'}
 				<!-- Sleeping: closed eyes (lines) -->
 				<div class="eyes closed">
