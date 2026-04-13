@@ -10,6 +10,7 @@ pub enum AgentType {
     Gemini,
     Codex,
     Cursor,
+    OpenCode,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -18,6 +19,7 @@ pub enum SessionStatus {
     Running,
     WaitingApproval,
     WaitingAnswer,
+    Paused,
     Done,
     Failed,
     Idle,
@@ -61,6 +63,8 @@ pub struct AgentSession {
     pub terminal_info: Option<TerminalInfo>,
     pub started_at: DateTime<Utc>,
     pub last_event_at: DateTime<Utc>,
+    /// Counter of how many hook events this session has processed
+    pub event_count: u32,
 }
 
 impl AgentSession {
@@ -87,6 +91,37 @@ impl AgentSession {
             }),
             started_at: now,
             last_event_at: now,
+            event_count: 0,
+        }
+    }
+}
+
+/// Lightweight summary emitted to the frontend when a session finishes.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SessionSummary {
+    pub session_id: String,
+    pub agent_type: AgentType,
+    pub title: String,
+    pub duration_secs: f64,
+    pub event_count: u32,
+    pub status: String,
+}
+
+impl SessionSummary {
+    pub fn from_session(s: &AgentSession) -> Self {
+        let duration = (s.last_event_at - s.started_at).num_milliseconds() as f64 / 1000.0;
+        let status = match s.status {
+            SessionStatus::Done => "done",
+            SessionStatus::Failed => "failed",
+            _ => "unknown",
+        };
+        Self {
+            session_id: s.id.clone(),
+            agent_type: s.agent_type.clone(),
+            title: s.title.clone(),
+            duration_secs: duration,
+            event_count: s.event_count,
+            status: status.to_string(),
         }
     }
 }

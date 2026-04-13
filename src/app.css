@@ -1,21 +1,285 @@
-:root {
-	--color-island-bg: #000000;
-	--color-text-primary: rgba(255, 255, 255, 0.95);
-	--color-text-secondary: rgba(255, 255, 255, 0.55);
-	--color-border: rgba(255, 255, 255, 0.1);
-	--color-accent: #0a84ff;
-	--color-success: #30d158;
-	--color-warning: #ffd60a;
-	--color-danger: #ff453a;
-	--color-idle: rgba(255,255,255,0.25);
+@import url('https://fonts.googleapis.com/css2?family=VT323&family=DM+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&family=Nunito:wght@500;700;800;900&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@100;400&display=swap');
 
-	font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
-	-webkit-font-smoothing: antialiased;
+/* ═══════════════════════════════════════════════════════
+   THEME 1: Retro Mac (Classic)
+   ═══════════════════════════════════════════════════════ */
+:root,
+[data-theme="retro"] {
+	--color-island-bg:       #D8D4C6;
+	--color-island-bg-dark:  #C4C0B3;
+	--color-island-shell:    #E8E4D6;
+	--color-shell-shadow:    #A09C8F;
+	--color-crt-bg:          #1a1d20;
+	--color-crt-green:       #33ff00;
+	--color-crt-dim:         rgba(51, 255, 0, 0.5);
+	--color-text-primary:    #0f0f0f;
+	--color-text-secondary:  #5a5650;
+	--color-text-on-crt:     #33ff00;
+	--color-accent:          #2B6CB0;
+	--color-success:         #33ff00;
+	--color-warning:         #C05621;
+	--color-danger:          #8B0000;
+	--color-idle:            #A09C8F;
+	--color-border:          rgba(0,0,0,0.25);
+	--island-radius-collapsed: 0 0 6px 6px;
+	--island-radius-expanded:  0 0 8px 8px;
+	--island-shadow: none;
+	--font-ui:   'VT323', 'Courier New', monospace;
+	--font-mono: 'VT323', 'Courier New', monospace;
+	--font-smooth: none;
+	--card-bg:     var(--color-island-shell);
+	--card-border: 1px solid #888;
+	--card-shadow: inset 1px 1px 3px rgba(255,255,255,0.6), inset -2px -2px 5px rgba(0,0,0,0.15);
+	--btn-radius:  0;
+	--btn-border:  2px solid var(--color-text-primary);
+	--input-bg:    rgba(255,255,255,0.4);
 }
 
-* {
-	box-sizing: border-box;
+/* ═══════════════════════════════════════════════════════
+   THEME 2: Dark Modern
+   ═══════════════════════════════════════════════════════ */
+[data-theme="dark"] {
+	--color-island-bg:       #000000;
+	--color-island-bg-dark:  #1c1c1e;
+	--color-island-shell:    rgba(28, 28, 30, 0.85);
+	--color-shell-shadow:    rgba(255,255,255,0.15);
+	--color-crt-bg:          #111;
+	--color-crt-green:       #30d158;
+	--color-crt-dim:         rgba(48, 209, 88, 0.5);
+	--color-text-primary:    rgba(255, 255, 255, 0.95);
+	--color-text-secondary:  rgba(255, 255, 255, 0.55);
+	--color-text-on-crt:     #30d158;
+	--color-accent:          #0a84ff;
+	--color-success:         #30d158;
+	--color-warning:         #ffd60a;
+	--color-danger:          #ff453a;
+	--color-idle:            rgba(255,255,255,0.25);
+	--color-border:          rgba(255, 255, 255, 0.1);
+	--island-radius-collapsed: 0 0 24px 24px;
+	--island-radius-expanded:  24px;
+	--island-shadow: none;
+	--font-ui:    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+	--font-mono:  ui-monospace, "SF Mono", Menlo, monospace;
+	--font-smooth: antialiased;
+	--card-bg:     rgba(28, 28, 30, 0.85);
+	--card-border: 1px solid rgba(255,255,255,0.08);
+	--card-shadow: none;
+	--btn-radius:  8px;
+	--btn-border:  none;
+	--input-bg:    rgba(255,255,255,0.08);
 }
+
+/* ═══════════════════════════════════════════════════════
+   THEME 3: Latte — warm café / DM Sans style
+   Inspired by: cream #F4F0EA, pink #EAAEAC, brown #655552, denim #8A9DB0
+   ═══════════════════════════════════════════════════════ */
+[data-theme="latte"] {
+	--color-island-bg:       #EDE8DF;
+	--color-island-bg-dark:  #E0CDBD;
+	--color-island-shell:    #F4F0EA;
+	--color-shell-shadow:    #C4BCB5;
+	--color-crt-bg:          #655552;
+	--color-crt-green:       #EAAEAC;
+	--color-crt-dim:         rgba(234, 174, 172, 0.6);
+	--color-text-primary:    #3A3532;
+	--color-text-secondary:  #8C847E;
+	--color-text-on-crt:     #F4F0EA;
+	--color-accent:          #8A9DB0;   /* denim */
+	--color-success:         #7CAE8E;
+	--color-warning:         #D4956A;
+	--color-danger:          #B5676A;
+	--color-idle:            #C4BCB5;
+	--color-border:          rgba(101, 85, 82, 0.15);
+	--island-radius-collapsed: 0 0 16px 16px;
+	--island-radius-expanded:  20px;
+	--island-shadow: none;
+	--font-ui:    'DM Sans', -apple-system, sans-serif;
+	--font-mono:  'Space Mono', 'Courier New', monospace;
+	--font-smooth: antialiased;
+	--card-bg:     rgba(255,255,255,0.55);
+	--card-border: 1px solid rgba(101, 85, 82, 0.12);
+	--card-shadow: 0 2px 8px rgba(101, 85, 82, 0.08);
+	--btn-radius:  10px;
+	--btn-border:  none;
+	--input-bg:    rgba(255,255,255,0.6);
+}
+
+/* ═══════════════════════════════════════════════════════
+   THEME 4: Kawaii — Nunito round, warm dot grid, sticker aesthetic
+   Inspired by: #F8F6F0 bg + radial dot grid, playful weights
+   ═══════════════════════════════════════════════════════ */
+[data-theme="kawaii"] {
+	--color-island-bg:       #F8F6F0;
+	--color-island-bg-dark:  #EDE8DF;
+	--color-island-shell:    #FFFEFB;
+	--color-shell-shadow:    #D6D1C5;
+	--color-crt-bg:          #FFF0F3;
+	--color-crt-green:       #FF6B8A;
+	--color-crt-dim:         rgba(255, 107, 138, 0.5);
+	--color-text-primary:    #3D3532;
+	--color-text-secondary:  #9E9890;
+	--color-text-on-crt:     #FF6B8A;
+	--color-accent:          #7EC8E3;   /* sky blue */
+	--color-success:         #7BC67E;
+	--color-warning:         #F9C75D;
+	--color-danger:          #FF8FA3;
+	--color-idle:            #D6D1C5;
+	--color-border:          rgba(214, 209, 197, 0.6);
+	--island-radius-collapsed: 0 0 20px 20px;
+	--island-radius-expanded:  24px;
+	--island-shadow: none;
+	--font-ui:    'Nunito', -apple-system, sans-serif;
+	--font-mono:  'Space Mono', monospace;
+	--font-smooth: antialiased;
+	--card-bg:     rgba(255, 255, 255, 0.9);
+	--card-border: 1.5px solid var(--color-border);
+	--card-shadow: 2px 2px 0 rgba(214, 209, 197, 0.5);
+	--btn-radius:  50px;   /* pill buttons */
+	--btn-border:  none;
+	--input-bg:    #fff;
+}
+
+/* ═══════════════════════════════════════════════════════
+   THEME 5: Void — Inter + JetBrains Mono, black #050505, glassmorphism
+   Inspired by: rgba white overlays, blur layers
+   ═══════════════════════════════════════════════════════ */
+[data-theme="void"] {
+	--color-island-bg:       #0a0a0a;
+	--color-island-bg-dark:  #050505;
+	--color-island-shell:    rgba(255, 255, 255, 0.04);
+	--color-shell-shadow:    rgba(255, 255, 255, 0.1);
+	--color-crt-bg:          rgba(255, 255, 255, 0.03);
+	--color-crt-green:       rgba(255, 255, 255, 0.85);
+	--color-crt-dim:         rgba(255, 255, 255, 0.4);
+	--color-text-primary:    rgba(255, 255, 255, 0.9);
+	--color-text-secondary:  rgba(255, 255, 255, 0.45);
+	--color-text-on-crt:     rgba(255, 255, 255, 0.75);
+	--color-accent:          rgba(255, 255, 255, 0.7);
+	--color-success:         rgba(100, 220, 140, 0.9);
+	--color-warning:         rgba(255, 200, 80, 0.9);
+	--color-danger:          rgba(255, 100, 80, 0.9);
+	--color-idle:            rgba(255, 255, 255, 0.2);
+	--color-border:          rgba(255, 255, 255, 0.08);
+	--island-radius-collapsed: 0 0 22px 22px;
+	--island-radius-expanded:  24px;
+	--island-shadow: none;
+	--font-ui:    'Inter', -apple-system, sans-serif;
+	--font-mono:  'JetBrains Mono', monospace;
+	--font-smooth: antialiased;
+	--card-bg:     rgba(255, 255, 255, 0.04);
+	--card-border: 1px solid rgba(255, 255, 255, 0.08);
+	--card-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 4px 20px rgba(0,0,0,0.4);
+	--btn-radius:  12px;
+	--btn-border:  1px solid rgba(255,255,255,0.12);
+	--input-bg:    rgba(255,255,255,0.06);
+}
+
+/* ═══════════════════════════════════════════════════════
+   THEME 6: MSN Messenger (Classic 2000s)
+   ═══════════════════════════════════════════════════════ */
+[data-theme="msn"] {
+	--color-island-bg:       #E6F1FF;
+	--color-island-bg-dark:  #D7E5F5;
+	--color-island-shell:    #FCFCFC;
+	--color-shell-shadow:    #AEC8EB;
+	--color-crt-bg:          #FFFFFF;
+	--color-crt-green:       #7DDA3F;
+	--color-crt-dim:         rgba(125, 218, 63, 0.4);
+	--color-text-primary:    #000000;
+	--color-text-secondary:  #808080;
+	--color-text-on-crt:     #0047b3;
+	--color-accent:          #0054E3;
+	--color-success:         #47A111;
+	--color-warning:         #EAA600;
+	--color-danger:          #D31212;
+	--color-idle:            #D1D1D1;
+	--color-border:          rgba(0, 84, 227, 0.3);
+	--island-radius-collapsed: 0 0 8px 8px;
+	--island-radius-expanded:  8px;
+	--island-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+	--font-ui:    'Tahoma', 'Segoe UI', Arial, sans-serif;
+	--font-mono:  'Courier New', monospace;
+	--font-smooth: none;
+	--card-bg:     #FFFFFF;
+	--card-border: 1px solid #A5B6CE;
+	--card-shadow: inset 1px 1px 3px rgba(0,0,0,0.1);
+	--btn-radius:  3px;
+	--btn-border:  1px solid #83A6D4;
+	--input-bg:    #F4F8FC;
+}
+
+/* ═══════════════════════════════════════════════════════
+   THEME 7: TE-DMX / FIELD (Hardware Config UI)
+   ═══════════════════════════════════════════════════════ */
+[data-theme="dmx"] {
+	--color-island-bg:       #080809;
+	--color-island-bg-dark:  #141416;
+	--color-island-shell:    #1A1A1C;
+	--color-shell-shadow:    #000000;
+	--color-crt-bg:          #252528;
+	--color-crt-green:       #73A881;
+	--color-crt-dim:         rgba(115, 168, 129, 0.3);
+	--color-text-primary:    #F2F2F2;
+	--color-text-secondary:  #8E8E93;
+	--color-text-on-crt:     #73A881;
+	--color-accent:          #D4B856;
+	--color-success:         #73A881;
+	--color-warning:         #D4B856;
+	--color-danger:          #FF453A;
+	--color-idle:            rgba(255, 255, 255, 0.08);
+	--color-border:          rgba(255, 255, 255, 0.08);
+	--island-radius-collapsed: 0 0 16px 16px;
+	--island-radius-expanded:  24px;
+	--island-shadow: 0 10px 40px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.05);
+	--font-ui:    'Inter', sans-serif;
+	--font-mono:  'Roboto Mono', monospace;
+	--font-smooth: antialiased;
+	--card-bg:     #1A1A1C;
+	--card-border: 1px solid rgba(255, 255, 255, 0.08);
+	--card-shadow: none;
+	--btn-radius:  8px;
+	--btn-border:  1px solid rgba(255, 255, 255, 0.08);
+	--input-bg:    #111111;
+}
+
+/* ═══════════════════════════════════════════════════════
+   THEME 8: Watercolor Study (Literary / Art)
+   ═══════════════════════════════════════════════════════ */
+[data-theme="watercolor"] {
+	--color-island-bg:       #fef5f5;
+	--color-island-bg-dark:  #f8ebeb;
+	--color-island-shell:    #fffbfa;
+	--color-shell-shadow:    #e8d5d5;
+	--color-crt-bg:          #fffbfa;
+	--color-crt-green:       #556b57;
+	--color-crt-dim:         rgba(85, 107, 87, 0.3);
+	--color-text-primary:    #4a2020;
+	--color-text-secondary:  #8a5e5e;
+	--color-text-on-crt:     #4a2020;
+	--color-accent:          #c93f32;
+	--color-success:         #556b57;
+	--color-warning:         #d63447;
+	--color-danger:          #c93f32;
+	--color-idle:            #e8d5d5;
+	--color-border:          rgba(74, 32, 32, 0.15);
+	--island-radius-collapsed: 0 0 12px 12px;
+	--island-radius-expanded:  16px;
+	--island-shadow: 0 4px 12px rgba(74, 32, 32, 0.05);
+	--font-ui:    'Georgia', 'Times New Roman', serif;
+	--font-mono:  'Courier New', monospace;
+	--font-smooth: antialiased;
+	--card-bg:     #fffbfa;
+	--card-border: 1px solid rgba(74, 32, 32, 0.1);
+	--card-shadow: none;
+	--btn-radius:  4px;
+	--btn-border:  1px solid rgba(74, 32, 32, 0.2);
+	--input-bg:    #fef5f5;
+}
+
+/* ═══════════════════════════════════════════════════════
+   Base resets (shared across all themes)
+   ═══════════════════════════════════════════════════════ */
+* { box-sizing: border-box; }
 
 html, body {
 	margin: 0;
@@ -26,17 +290,20 @@ html, body {
 	overflow: hidden;
 	user-select: none;
 	-webkit-user-select: none;
+	font-family: var(--font-ui);
+	-webkit-font-smoothing: var(--font-smooth);
 }
 
 h1, h2, h3, h4 { margin: 0; font-weight: 600; }
 p { margin: 0; }
 
-/* Island Card */
+/* Card */
 .card {
-	background: rgba(28, 28, 30, 0.85);
-	border: 1px solid rgba(255,255,255,0.08);
-	border-radius: 16px;
-	padding: 14px 16px;
+	background: var(--card-bg);
+	border: var(--card-border);
+	border-radius: var(--btn-radius, 0);
+	padding: 8px 10px;
+	box-shadow: var(--card-shadow);
 }
 
 /* Buttons */
@@ -46,30 +313,111 @@ p { margin: 0; }
 	align-items: center;
 	justify-content: center;
 	gap: 5px;
-	padding: 7px 16px;
-	border-radius: 8px;
-	font-size: 13px;
+	padding: 6px 16px;
+	border-radius: var(--btn-radius, 0);
+	font-size: 14px;
 	font-weight: 500;
+	font-family: var(--font-ui);
 	cursor: pointer;
-	transition: opacity 0.15s, transform 0.1s;
+	border: var(--btn-border, none);
+	transition: background 0.15s, opacity 0.15s, transform 0.1s;
+	letter-spacing: 0.02em;
 }
 .btn:active { transform: scale(0.97); }
-.btn-primary   { background: var(--color-accent);   color: #fff; }
-.btn-success   { background: var(--color-success);  color: #fff; }
-.btn-danger    { background: var(--color-danger);   color: #fff; }
-.btn-secondary { background: rgba(255,255,255,0.1); color: var(--color-text-primary); }
-.btn:disabled  { opacity: 0.4; pointer-events: none; }
+
+.btn-primary {
+	background: var(--color-text-primary);
+	color: var(--color-island-bg);
+	border-color: var(--color-text-primary);
+}
+.btn-primary:hover { opacity: 0.85; }
+
+.btn-success {
+	background: var(--color-success);
+	color: var(--color-island-bg);
+	border-color: var(--color-success);
+}
+.btn-success:hover { opacity: 0.85; }
+
+.btn-danger {
+	background: var(--color-danger);
+	color: #fff;
+	border-color: var(--color-danger);
+}
+.btn-danger:hover { opacity: 0.85; }
+
+.btn-secondary {
+	background: var(--input-bg);
+	color: var(--color-text-primary);
+	border-color: var(--color-border);
+}
+.btn-secondary:hover { opacity: 0.8; }
+
+.btn:disabled { opacity: 0.35; pointer-events: none; }
+
+/* Retro theme: inverted button feel */
+[data-theme="retro"] .btn-primary {
+	background: #0f0f0f;
+	color: #F0EDE0;
+	font-size: 15px;
+	border: 2px solid #0f0f0f;
+}
+[data-theme="retro"] .btn-primary:hover {
+	background: transparent;
+	color: #0f0f0f;
+	opacity: 1;
+}
+[data-theme="retro"] .btn-danger {
+	background: var(--color-danger);
+	color: #F0E68C;
+	border: 2px solid var(--color-danger);
+}
+
+/* Kawaii theme: extra chubby buttons */
+[data-theme="kawaii"] .btn {
+	font-weight: 800;
+	letter-spacing: 0;
+}
+[data-theme="kawaii"] .btn-primary { background: #FF8FA3; color: #fff; }
+[data-theme="kawaii"] .btn-success { background: #7BC67E; color: #fff; }
+[data-theme="kawaii"] .btn-danger  { background: #FFB347; color: #fff; }
+
+/* Void theme: ghost buttons */
+[data-theme="void"] .btn {
+	font-weight: 300;
+	font-size: 12px;
+	letter-spacing: 0.05em;
+	backdrop-filter: blur(8px);
+}
+[data-theme="void"] .btn-primary {
+	background: rgba(255,255,255,0.1);
+	color: rgba(255,255,255,0.9);
+	border: 1px solid rgba(255,255,255,0.15);
+}
+[data-theme="void"] .btn-success {
+	background: rgba(100, 220, 140, 0.15);
+	color: rgba(100, 220, 140, 0.9);
+	border: 1px solid rgba(100, 220, 140, 0.3);
+}
+[data-theme="void"] .btn-danger {
+	background: rgba(255, 100, 80, 0.15);
+	color: rgba(255, 100, 80, 0.9);
+	border: 1px solid rgba(255, 100, 80, 0.3);
+}
 
 /* Typography */
-.text-xs   { font-size: 11px; }
-.text-sm   { font-size: 13px; }
+.text-xs    { font-size: 11px; }
+.text-sm    { font-size: 13px; }
+[data-theme="retro"] .text-xs { font-size: 14px; }
+[data-theme="retro"] .text-sm { font-size: 16px; }
+
 .text-muted { color: var(--color-text-secondary); }
-.truncate  { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.monospace { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.truncate   { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.monospace  { font-family: var(--font-mono); }
 
 /* Layout */
-.flex       { display: flex; }
-.flex-col   { display: flex; flex-direction: column; }
+.flex         { display: flex; }
+.flex-col     { display: flex; flex-direction: column; }
 .items-center { align-items: center; }
 .justify-between { justify-content: space-between; }
 .gap-1 { gap: 4px; }
@@ -79,6 +427,9 @@ p { margin: 0; }
 .w-full { width: 100%; }
 
 /* Scrollbar */
-::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 10px; }
+::-webkit-scrollbar-thumb {
+	background: var(--color-shell-shadow);
+	border-radius: 99px;
+}

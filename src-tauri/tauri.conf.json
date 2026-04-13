@@ -15,12 +15,12 @@
       {
         "label": "main",
         "title": "VibeBar",
-        "width": 600,
-        "height": 600,
+        "width": 236,
+        "height": 52,
         "transparent": true,
         "decorations": false,
-        "alwaysOnTop": true,
-        "visible": true,
+        "alwaysOnTop": false,
+        "visible": false,
         "resizable": false,
         "shadow": false
       }

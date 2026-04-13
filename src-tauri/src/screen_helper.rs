@@ -56,6 +56,24 @@ pub mod macos {
         let (x, y, w, _h) = notch_frame();
         (x - 100.0, y - 500.0, w + 200.0, 538.0)
     }
+
+    /// Returns current mouse cursor position in Tauri logical coords (top-left origin)
+    /// NSEvent.mouseLocation uses bottom-left origin; we flip it.
+    pub fn mouse_location() -> (f64, f64) {
+        use objc2::class;
+        use objc2_foundation::NSPoint;
+
+        let screen_h = {
+            let (_, _, _, h) = screen_frame();
+            h
+        };
+
+        unsafe {
+            let ns_event = class!(NSEvent);
+            let loc: NSPoint = objc2::msg_send![ns_event, mouseLocation];
+            (loc.x, screen_h - loc.y)
+        }
+    }
 }
 
 #[cfg(not(target_os = "macos"))]
@@ -74,5 +92,8 @@ pub mod macos {
     pub fn expanded_frame() -> (f64, f64, f64, f64) {
         let (x, y, w, _h) = notch_frame();
         (x - 100.0, y - 500.0, w + 200.0, 538.0)
+    }
+    pub fn mouse_location() -> (f64, f64) {
+        (0.0, 0.0)
     }
 }

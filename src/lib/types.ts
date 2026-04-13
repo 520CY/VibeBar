@@ -12,12 +12,13 @@ export type HookEventName =
 	| 'SubagentStart'
 	| 'SubagentStop';
 
-export type AgentType = 'claude_code' | 'gemini' | 'codex' | 'cursor';
+export type AgentType = 'claude_code' | 'gemini' | 'codex' | 'cursor' | 'opencode';
 
 export type SessionStatus =
 	| 'running'
 	| 'waiting_approval'
 	| 'waiting_answer'
+	| 'paused'
 	| 'done'
 	| 'failed'
 	| 'idle';
@@ -62,4 +63,20 @@ export interface AgentSession {
 	terminal_info?: TerminalInfo;
 	started_at: string;
 	last_event_at: string;
+	event_count: number;
+}
+
+export interface ModelCost {
+	model: string;
+	input_tokens: number;
+	output_tokens: number;
+	cost_usd: number;
+}
+
+export interface CostSummary {
+	total_input_tokens: number;
+	total_output_tokens: number;
+	total_tokens: number;
+	estimated_cost_usd: number;
+	model_breakdown: ModelCost[];
 }

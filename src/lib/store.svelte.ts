@@ -4,6 +4,7 @@ import type { AgentSession } from './types';
 
 export class SessionStore {
 	sessions = $state<AgentSession[]>([]);
+	focusedSessionId = $state<string | null>(null);
 
 	constructor() {
 		this.init();
@@ -26,10 +27,20 @@ export class SessionStore {
 	}
 
 	get activeSession() {
-		return (
-			this.sessions.find((s) => s.pending_interaction) ??
-			this.sessions.find((s) => s.status === 'running')
-		);
+		// Priority: pending interaction > manually focused > running
+		const pending = this.sessions.find((s) => s.pending_interaction);
+		if (pending) return pending;
+
+		if (this.focusedSessionId) {
+			const focused = this.sessions.find((s) => s.id === this.focusedSessionId);
+			if (focused) return focused;
+		}
+
+		return this.sessions.find((s) => s.status === 'running');
+	}
+
+	focusSession(id: string) {
+		this.focusedSessionId = id;
 	}
 
 	async resolveInteraction(session_id: string, response_json: unknown) {

@@ -32,28 +32,39 @@ impl SessionManager {
         self.sessions.iter().any(|s| s.pending_interaction.is_some())
     }
 
-    /// Handle an async (non-blocking) hook event
-    pub fn handle_event(&mut self, event: &HookEvent) {
+    /// Handle an async (non-blocking) hook event.
+    /// Returns Some(summary) when a session transitions to done/failed.
+    pub fn handle_event(&mut self, event: &HookEvent) -> Option<SessionSummary> {
         match event.hook_event_name {
             HookEventName::SessionStart => {
-                self.find_or_create_session(event);
+                let s = self.find_or_create_session(event);
+                s.event_count += 1;
+                None
             }
             HookEventName::SessionEnd | HookEventName::Stop => {
                 if let Some(s) = self.find_session_mut(&event.session_id) {
+                    s.event_count += 1;
                     s.status = SessionStatus::Done;
                     s.last_event_at = Utc::now();
+                    return Some(SessionSummary::from_session(s));
                 }
+                None
             }
             HookEventName::StopFailure => {
                 if let Some(s) = self.find_session_mut(&event.session_id) {
+                    s.event_count += 1;
                     s.status = SessionStatus::Failed;
                     s.last_event_at = Utc::now();
+                    return Some(SessionSummary::from_session(s));
                 }
+                None
             }
             _ => {
                 if let Some(s) = self.find_session_mut(&event.session_id) {
+                    s.event_count += 1;
                     s.last_event_at = Utc::now();
                 }
+                None
             }
         }
     }
@@ -81,19 +92,39 @@ impl SessionManager {
         session.last_event_at = Utc::now();
     }
 
-    /// Resolve a pending interaction, returning the callback_id to wake the HTTP handler
-    pub fn resolve_interaction(&mut self, session_id: &str) -> Option<String> {
+    /// Resolve a pending interaction, returning the PendingInteraction to allow logging and callback usage
+    pub fn resolve_interaction(&mut self, session_id: &str) -> Option<PendingInteraction> {
         if let Some(session) = self.find_session_mut(session_id) {
-            let cid = session
-                .pending_interaction
-                .as_ref()
-                .and_then(|i| i.callback_id.clone());
-            session.pending_interaction = None;
+            let pending = session.pending_interaction.take();
             session.status = SessionStatus::Running;
             session.last_event_at = Utc::now();
-            return cid;
+            return pending;
         }
         None
+    }
+
+    /// Pause a running session
+    pub fn pause_session(&mut self, session_id: &str) -> bool {
+        if let Some(session) = self.find_session_mut(session_id) {
+            if session.status == SessionStatus::Running {
+                session.status = SessionStatus::Paused;
+                session.last_event_at = Utc::now();
+                return true;
+            }
+        }
+        false
+    }
+
+    /// Resume a paused session
+    pub fn resume_session(&mut self, session_id: &str) -> bool {
+        if let Some(session) = self.find_session_mut(session_id) {
+            if session.status == SessionStatus::Paused {
+                session.status = SessionStatus::Running;
+                session.last_event_at = Utc::now();
+                return true;
+            }
+        }
+        false
     }
 
     pub fn snapshot(&self) -> Vec<AgentSession> {
@@ -109,14 +140,34 @@ impl SessionManager {
         match pos {
             Some(i) => {
                 self.sessions[i].last_event_at = Utc::now();
+                // Update terminal info if the event carries richer data
+                if let Some(app) = &event.terminal_app {
+                    if let Some(ti) = &mut self.sessions[i].terminal_info {
+                        ti.app = app.clone();
+                        if let Some(tty) = &event.tty_device {
+                            ti.tty = Some(tty.clone());
+                        }
+                    }
+                }
                 &mut self.sessions[i]
             }
             None => {
-                let s = AgentSession::new(
+                let agent_type = event.detect_agent_type();
+                let mut s = AgentSession::new(
                     event.session_id.clone(),
-                    AgentType::ClaudeCode,
+                    agent_type,
                     &event.cwd,
                 );
+                // Populate terminal info from hook event
+                if let Some(app) = &event.terminal_app {
+                    s.terminal_info = Some(TerminalInfo {
+                        app: app.clone(),
+                        tty: event.tty_device.clone(),
+                        window_id: None,
+                        tab_id: None,
+                        cwd: event.cwd.clone(),
+                    });
+                }
                 self.sessions.push(s);
                 self.sessions.last_mut().unwrap()
             }

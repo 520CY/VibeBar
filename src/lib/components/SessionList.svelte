@@ -1,40 +1,111 @@
 <script lang="ts">
     import { sessionStore } from '../store.svelte';
     import StatusDot from './StatusDot.svelte';
-    import { ArrowUpRight } from 'lucide-svelte';
+    import LiveTranscript from './LiveTranscript.svelte';
+    import { ArrowUpRight, Clock } from 'lucide-svelte';
+    import { formatElapsed, formatDuration } from '../utils';
 
     let sessions = $derived(sessionStore.sessions);
+
+    // Tick every second to drive elapsed time updates
+    let now = $state(new Date());
+    $effect(() => {
+        const id = setInterval(() => { now = new Date(); }, 1000);
+        return () => clearInterval(id);
+    });
+
+    // Today's stats
+    let todayStats = $derived(() => {
+        const today = new Date().toDateString();
+        const todaySessions = sessions.filter(s => new Date(s.started_at).toDateString() === today);
+        const totalSecs = todaySessions.reduce((acc, s) => {
+            const start = new Date(s.started_at).getTime();
+            const end = s.status === 'done' || s.status === 'failed'
+                ? new Date(s.last_event_at).getTime()
+                : now.getTime();
+            return acc + (end - start) / 1000;
+        }, 0);
+        return { count: todaySessions.length, duration: formatDuration(totalSecs) };
+    });
 
     function formatTime(iso: string) {
         return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
+
+    function agentIcon(type: string): string {
+        switch (type) {
+            case 'codex':       return '⧡';
+            case 'gemini':      return '✴';
+            case 'cursor':      return '⊙';
+            case 'opencode':    return '⎔';
+            case 'claude_code':
+            default:            return '▲';
+        }
+    }
+
+    function agentLabel(type: string): string {
+        switch (type) {
+            case 'codex':       return 'Codex';
+            case 'gemini':      return 'Gemini';
+            case 'cursor':      return 'Cursor';
+            case 'opencode':    return 'OpenCode';
+            case 'claude_code':
+            default:            return 'Claude';
+        }
+    }
 </script>
 
 <div class="session-list">
+    {#if sessions.length > 0}
+        <div class="today-stats">
+            <Clock size={11} />
+            <span>{todayStats().count} session{todayStats().count !== 1 ? 's' : ''} today</span>
+            <span class="stats-sep">·</span>
+            <span>{todayStats().duration}</span>
+        </div>
+    {/if}
     {#if sessions.length === 0}
-        <div class="empty-state text-xs text-muted">
-            No active sessions.<br/>
-            Start Claude Code to monitor agents here.
+        <div class="empty-state">
+            <div class="pulse-ring"></div>
+            <p class="empty-title">System Idle</p>
+            <p class="empty-desc text-xs text-muted">
+                Agent hooks are active.<br/> Waiting for tasks from Claude Code, Codex, Gemini or OpenCode.
+            </p>
         </div>
     {:else}
         {#each sessions as s (s.id)}
             <!-- svelte-ignore a11y_click_events_have_key_events -->
             <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <div class="session-container">
             <div
                 class="session-row"
                 onclick={() => sessionStore.jumpToTerminal(s.id)}
                 title="Jump to terminal"
             >
-                <StatusDot status={s.status} />
+                <div class="status-wrap">
+                    <StatusDot status={s.status} />
+                </div>
                 <div class="session-info flex-1">
                     <p class="text-sm truncate session-title">{s.title}</p>
-                    <p class="text-xs text-muted truncate">{s.current_step ?? s.agent_type}</p>
+                    <p class="text-xs text-muted truncate flex gap-1 items-center">
+                        <span class="agent-badge">{agentIcon(s.agent_type)} {agentLabel(s.agent_type)}</span>
+                        {#if s.current_step}
+                            <span class="step-sep">·</span>
+                            <span>{s.current_step}</span>
+                        {/if}
+                    </p>
                 </div>
-                <div class="session-meta flex items-center gap-1 text-xs text-muted">
-                    <span>{formatTime(s.last_event_at)}</span>
-                    <ArrowUpRight size={12} />
+                <div class="session-meta flex flex-col items-end gap-1 text-xs text-muted">
+                    <div class="flex items-center gap-1">
+                        <span class="elapsed-badge" class:elapsed-active={s.status === 'running'}>{formatElapsed(s.started_at, now)}</span>
+                        <ArrowUpRight size={12} />
+                    </div>
                 </div>
             </div>
+            {#if s.status === 'running' || s.status === 'done'}
+                <LiveTranscript sessionId={s.id} isDone={s.status === 'done'} />
+            {/if}
+        </div>
         {/each}
     {/if}
 </div>
@@ -46,40 +117,155 @@
         gap: 6px;
     }
 
-    .empty-state {
+    .today-stats {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        font-size: 11px;
+        font-family: var(--font-mono);
+        color: var(--color-text-secondary);
+        opacity: 0.8;
+    }
+
+    .stats-sep {
+        opacity: 0.4;
+    }
+
+    .elapsed-badge {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 600;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: var(--input-bg);
+        border: 1px solid var(--color-border);
+        color: var(--color-text-secondary);
+        font-variant-numeric: tabular-nums;
+        min-width: 36px;
         text-align: center;
-        padding: 24px 16px;
-        line-height: 1.7;
-        background: rgba(255,255,255,0.03);
-        border: 1px dashed rgba(255,255,255,0.08);
-        border-radius: 10px;
+    }
+
+    .elapsed-active {
+        color: var(--color-success);
+        border-color: var(--color-success);
+        background: rgba(48, 209, 88, 0.08);
+    }
+
+    .session-container {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 30px 14px;
+        background: var(--card-bg);
+        border: var(--card-border);
+        border-radius: var(--btn-radius, 8px);
+        box-shadow: var(--card-shadow);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .pulse-ring {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--color-idle);
+        margin-bottom: 12px;
+        position: relative;
+    }
+    .pulse-ring::after {
+        content: '';
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        border: 1px solid var(--color-idle);
+        opacity: 0;
+        animation: ring-pulse 3s infinite cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    @keyframes ring-pulse {
+        0% { transform: scale(0.8); opacity: 0.8; }
+        100% { transform: scale(2.5); opacity: 0; }
+    }
+
+    .empty-title {
+        font-family: var(--font-ui);
+        font-weight: 600;
+        font-size: 15px;
+        color: var(--color-text-secondary);
+        margin-bottom: 4px;
+    }
+
+    .empty-desc {
+        line-height: 1.5;
     }
 
     .session-row {
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 9px 10px;
-        border-radius: 10px;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: var(--btn-radius, 8px);
+        background: var(--card-bg);
+        border: var(--card-border);
+        box-shadow: var(--card-shadow);
         cursor: pointer;
-        transition: background 0.15s;
-        background: rgba(255,255,255,0.04);
-        border: 1px solid transparent;
+        transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
     .session-row:hover {
-        background: rgba(255,255,255,0.09);
-        border-color: rgba(255,255,255,0.08);
+        background: var(--color-island-shell);
+        border-color: var(--color-accent);
+        transform: translateY(-1px);
+    }
+
+    .status-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
     }
 
     .session-info {
         display: flex;
         flex-direction: column;
-        gap: 1px;
+        gap: 3px;
         min-width: 0;
     }
 
-    .session-title { font-weight: 500; }
+    .session-title {
+        font-weight: 600;
+        font-family: var(--font-ui);
+        color: var(--color-text-primary);
+    }
 
-    .session-meta { flex-shrink: 0; }
+    .session-meta {
+        font-family: var(--font-mono);
+        color: var(--color-text-secondary);
+    }
+
+    .agent-badge {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 11px;
+        padding: 2px 6px;
+        background: var(--input-bg);
+        border: 1px solid var(--color-border);
+        border-radius: 4px;
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+    }
+
+    .step-sep {
+        opacity: 0.4;
+    }
 </style>

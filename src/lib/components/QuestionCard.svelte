@@ -13,7 +13,19 @@
 
     async function submit() {
         if (!answer.trim()) return;
-        await sessionStore.resolveInteraction(session.id, { status: 'answered', answer });
+        await sessionStore.resolveInteraction(session.id, {
+            hookSpecificOutput: {
+                hookEventName: event.hook_event_name ?? 'PreToolUse',
+                decision: {
+                    behavior: 'allow'
+                }
+            },
+            // Flat fields for compatibility
+            status: 'answered',
+            answer: answer.trim(),
+            decision: 'allow',
+            behavior: 'allow'
+        });
         answer = '';
     }
 
