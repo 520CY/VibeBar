@@ -18,6 +18,7 @@ pub enum HookEventName {
     SubagentStop,
     UserPromptSubmit, // Codex-specific
     BeforeTool,       // Gemini CLI specific
+    AskUserQuestion,  // Claude & OpenCode
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
