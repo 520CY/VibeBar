@@ -8,11 +8,13 @@
     let interaction  = $derived(session.pending_interaction as PendingInteraction);
     let event        = $derived(interaction.event);
     let questionText = $derived(event.tool_input?.question ?? 'No question provided.');
+    let options      = $derived(Array.isArray(event.tool_input?.options) ? event.tool_input.options : []);
 
     let answer = $state('');
 
-    async function submit() {
-        if (!answer.trim()) return;
+    async function submit(selectedAnswer?: string) {
+        let finalAnswer = selectedAnswer ?? answer.trim();
+        if (!finalAnswer) return;
         await sessionStore.resolveInteraction(session.id, {
             hookSpecificOutput: {
                 hookEventName: event.hook_event_name ?? 'PreToolUse',
@@ -22,7 +24,7 @@
             },
             // Flat fields for compatibility
             status: 'answered',
-            answer: answer.trim(),
+            answer: finalAnswer,
             decision: 'allow',
             behavior: 'allow'
         });
@@ -42,6 +44,16 @@
 
     <div class="question-box text-xs">{questionText}</div>
 
+    {#if options.length > 0}
+        <div class="options-list">
+            {#each options as opt}
+                <button class="option-btn" onclick={() => submit(opt)}>
+                    {opt}
+                </button>
+            {/each}
+        </div>
+    {/if}
+
     <div class="input-row">
         <textarea
             bind:value={answer}
@@ -50,7 +62,7 @@
             rows="2"
             aria-label="Answer"
         ></textarea>
-        <button class="btn btn-primary send-btn" onclick={submit} disabled={!answer.trim()} aria-label="Send">
+        <button class="btn btn-primary send-btn" onclick={() => submit()} disabled={!answer.trim()} aria-label="Send">
             <Send size={13} />
         </button>
     </div>
@@ -66,6 +78,28 @@
         padding: 8px 10px;
         color: var(--color-text-primary);
         line-height: 1.5;
+    }
+
+    .options-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .option-btn {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 6px;
+        padding: 6px 10px;
+        color: var(--color-text-primary);
+        font-size: 13px;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .option-btn:hover {
+        background: rgba(255,255,255,0.1);
+        border-color: var(--color-accent);
     }
 
     .input-row {
