@@ -69,10 +69,15 @@
     {#if options.length > 0}
         <div class="options-list">
             {#each options as opt}
+                {@const isObj = typeof opt === 'object' && opt !== null}
                 {@const optLabel = typeof opt === 'string' ? opt : (opt?.label || opt?.text || opt?.name || opt?.title || opt?.value || JSON.stringify(opt))}
+                {@const optDesc = isObj ? (opt?.description ?? opt?.detail ?? opt?.hint ?? '') : ''}
                 {@const optValue = typeof opt === 'string' ? opt : (opt?.value !== undefined ? opt.value : optLabel)}
                 <button class="option-btn" onclick={() => submit(optValue)}>
-                    {optLabel}
+                    <div class="opt-label">{optLabel}</div>
+                    {#if optDesc}
+                        <div class="opt-desc">{optDesc}</div>
+                    {/if}
                 </button>
             {/each}
         </div>
@@ -114,16 +119,31 @@
         background: rgba(255,255,255,0.05);
         border: 1px solid rgba(255,255,255,0.1);
         border-radius: 6px;
-        padding: 6px 10px;
+        padding: 8px 10px;
         color: var(--color-text-primary);
         font-size: 13px;
         text-align: left;
         cursor: pointer;
         transition: all 0.2s;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
     }
     .option-btn:hover {
         background: rgba(255,255,255,0.1);
         border-color: var(--color-accent);
+    }
+
+    .opt-label {
+        font-weight: 500;
+        white-space: pre-wrap;
+    }
+
+    .opt-desc {
+        color: rgba(255,255,255,0.5);
+        font-size: 11px;
+        white-space: pre-wrap;
+        line-height: 1.4;
     }
 
     .input-row {
