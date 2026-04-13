@@ -69,8 +69,10 @@
     {#if options.length > 0}
         <div class="options-list">
             {#each options as opt}
-                <button class="option-btn" onclick={() => submit(opt)}>
-                    {opt}
+                {@const optLabel = typeof opt === 'string' ? opt : (opt?.label || opt?.text || opt?.name || opt?.title || opt?.value || JSON.stringify(opt))}
+                {@const optValue = typeof opt === 'string' ? opt : (opt?.value !== undefined ? opt.value : optLabel)}
+                <button class="option-btn" onclick={() => submit(optValue)}>
+                    {optLabel}
                 </button>
             {/each}
         </div>
