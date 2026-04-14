@@ -16,6 +16,13 @@
 	];
 
 	let currentTheme = $state('retro');
+	let lastError   = $state('');
+
+	function showError(fn: string, e: unknown) {
+		const msg = e instanceof Error ? e.message : String(e);
+		lastError = `[${fn}] ${msg}`;
+		console.error('[Settings]', fn, e);
+	}
 	let hookStatus   = $state('checking…');
 	let logPath      = $state('');
 	let logExists    = $state(false);
@@ -59,9 +66,14 @@
 	}
 
 	async function selectTheme(id: string) {
-		await invoke('set_theme', { theme: id });
-		currentTheme = id;
-		document.documentElement.dataset.theme = id;
+		try {
+			await invoke('set_theme', { theme: id });
+			currentTheme = id;
+			document.documentElement.dataset.theme = id;
+			lastError = '';
+		} catch (e) {
+			showError('set_theme', e);
+		}
 	}
 
 	async function openLog() {
@@ -98,7 +110,9 @@
 		idleOpacity = v;
 		clearTimeout(opacityDebounce);
 		opacityDebounce = window.setTimeout(() => {
-			invoke('set_idle_opacity', { opacity: v }).catch(console.error);
+			invoke('set_idle_opacity', { opacity: v })
+				.then(() => { lastError = ''; })
+				.catch(e => showError('set_idle_opacity', e));
 		}, 80);
 	}
 
@@ -107,7 +121,9 @@
 		barWidth = v;
 		clearTimeout(widthDebounce);
 		widthDebounce = window.setTimeout(() => {
-			invoke('set_bar_width', { width: v }).catch(console.error);
+			invoke('set_bar_width', { width: v })
+				.then(() => { lastError = ''; })
+				.catch(e => showError('set_bar_width', e));
 		}, 60);
 	}
 
@@ -137,6 +153,12 @@
 		<span class="logo">⬡ VibeBar</span>
 		<span class="version text-muted">v0.1.0</span>
 	</header>
+
+	{#if lastError}
+		<div class="error-bar">{lastError}</div>
+	{/if}
+
+
 
 	<!-- Position picker -->
 	<section class="section">
@@ -317,6 +339,18 @@
 		margin-bottom: 20px;
 		padding-bottom: 12px;
 		border-bottom: 1px solid var(--color-border);
+	}
+
+	.error-bar {
+		background: rgba(255, 60, 60, 0.15);
+		border: 1px solid rgba(255, 60, 60, 0.4);
+		color: #ff6b6b;
+		font-size: 11px;
+		font-family: var(--font-mono);
+		padding: 6px 10px;
+		border-radius: 6px;
+		margin-bottom: 12px;
+		word-break: break-all;
 	}
 
 	.logo {
