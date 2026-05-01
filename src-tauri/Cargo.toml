@@ -1,6 +1,6 @@
 [package]
 name = "vibe-bar"
-version = "0.1.0"
+version = "0.1.1"
 description = "VibeBar — AI Agent monitoring bar for macOS"
 authors = ["changyuan"]
 edition = "2021"
@@ -29,4 +29,3 @@ tauri-plugin-global-shortcut = "2"
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", features = ["NSScreen", "NSApplication", "NSRunningApplication", "NSWindow"] }
 objc2-foundation = { version = "0.3", features = ["NSGeometry"] }
-

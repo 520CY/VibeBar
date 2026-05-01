@@ -36,9 +36,11 @@ impl SessionManager {
     /// Returns Some(summary) when a session transitions to done/failed.
     pub fn handle_event(&mut self, event: &HookEvent) -> Option<SessionSummary> {
         match event.hook_event_name {
-            HookEventName::SessionStart => {
+            HookEventName::SessionStart | HookEventName::UserPromptSubmit => {
                 let s = self.find_or_create_session(event);
                 s.event_count += 1;
+                s.status = SessionStatus::Running;
+                s.pending_interaction = None;
                 None
             }
             HookEventName::SessionEnd | HookEventName::Stop => {
@@ -208,5 +210,45 @@ impl SessionManager {
                 self.sessions.last_mut().unwrap()
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn hook_event(session_id: &str, hook_event_name: HookEventName) -> HookEvent {
+        HookEvent {
+            session_id: session_id.to_string(),
+            cwd: "/tmp/vibebar-test".to_string(),
+            hook_event_name,
+            permission_mode: None,
+            tool_name: None,
+            tool_input: None,
+            tool_use_id: None,
+            source: None,
+            model: None,
+            transcript_path: Some("/Users/test/.codex/sessions/test.jsonl".to_string()),
+            terminal_app: None,
+            tty_device: None,
+            agent_source: Some("codex".to_string()),
+        }
+    }
+
+    #[test]
+    fn codex_user_prompt_after_stop_marks_existing_session_running() {
+        let mut manager = SessionManager::new();
+        let session_id = "codex-session-1";
+
+        manager.handle_event(&hook_event(session_id, HookEventName::SessionStart));
+        manager.handle_event(&hook_event(session_id, HookEventName::Stop));
+        manager.handle_event(&hook_event(session_id, HookEventName::UserPromptSubmit));
+
+        let session = manager
+            .snapshot()
+            .into_iter()
+            .find(|s| s.id == session_id)
+            .expect("session should exist");
+        assert_eq!(session.status, SessionStatus::Running);
     }
 }

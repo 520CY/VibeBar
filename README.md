@@ -43,7 +43,7 @@ No windows. No notifications. No context switching.
 
 ## Install
 
-Download [`VibeBar_0.1.0_universal.dmg`](https://github.com/520CY/VibeBar/releases/latest) → drag to `/Applications` → launch.
+Download [`VibeBar_0.1.1_universal.dmg`](https://github.com/520CY/VibeBar/releases/latest) → drag to `/Applications` → launch.
 
 Universal binary. Runs native on Intel and Apple Silicon.
 

@@ -234,6 +234,18 @@ fn codex_hooks_config(port: u16) -> Value {
                     "statusMessage": "VibeBar: session started"
                 }]
             }],
+            // Fires when the user submits a new prompt in an existing Codex session.
+            // This wakes a session that was marked done by the previous Stop event.
+            "UserPromptSubmit": [{
+                "matcher": ".*",
+                "hooks": [{
+                    "type": "command",
+                    "command": script_path.clone(),
+                    "timeoutSec": 5,
+                    "timeout": 5,
+                    "statusMessage": "VibeBar: session running"
+                }]
+            }],
             // PermissionRequest for actual command approvals
             "PermissionRequest": [{
                 "matcher": ".*",
@@ -733,4 +745,18 @@ pub fn uninstall() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn codex_hooks_include_user_prompt_submit_for_follow_up_turns() {
+        let config = codex_hooks_config(19876);
+        assert!(
+            config["hooks"]["UserPromptSubmit"].is_array(),
+            "Codex follow-up prompts must wake an existing session"
+        );
+    }
 }
